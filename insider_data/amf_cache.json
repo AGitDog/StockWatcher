@@ -3468,5 +3468,83 @@
     "volume": 1000000.0
    }
   ]
+ },
+ "2026DD1153055": {
+  "date": "2026-11-30",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-11-18",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 50.3661,
+    "volume": 550000.0
+   },
+   {
+    "currency": "euro",
+    "date": "2026-11-19",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 49.6329,
+    "volume": 944583.0
+   },
+   {
+    "currency": "euro",
+    "date": "2026-11-20",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 47.9804,
+    "volume": 737188.0
+   },
+   {
+    "currency": "euro",
+    "date": "2026-11-23",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 48.6018,
+    "volume": 1232739.0
+   },
+   {
+    "currency": "euro",
+    "date": "2026-11-24",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 48.8421,
+    "volume": 1162577.0
+   }
+  ]
+ },
+ "2026DD1153093": {
+  "date": "2026-11-30",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-11-26",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 45.782,
+    "volume": 10000.0
+   }
+  ]
+ },
+ "2026DD1153126": {
+  "date": "2026-11-30",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-11-28",
+    "instrument": "fie - totalenergies actionnariat france",
+    "nature": "cession / sale",
+    "options": false,
+    "price": 77.2805,
+    "volume": 0.2248
+   }
+  ]
  }
 }
