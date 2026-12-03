@@ -1693,5 +1693,155 @@
     "volume": 60.0
    }
   ]
+ },
+ "2026112351558D65-3B58-4BAC-9E28-50759C13C550": {
+  "date": "2026-11-23",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 873.09,
+    "unit": "EUR",
+    "volume": 200.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 879.07,
+    "unit": "EUR",
+    "volume": 200.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": true,
+    "price": 309.2,
+    "unit": "EUR",
+    "volume": 400.0
+   },
+   {
+    "instrument": "personeelsoptie",
+    "kind": "uitoefening ((personeels-)opties)",
+    "nature": "vervreemding",
+    "options": true,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 400.0
+   }
+  ]
+ },
+ "20261127CBA27033-D664-4FC6-91AD-051229CA5EEA": {
+  "date": "2026-11-27",
+  "issuer": "Ferrari N.V.",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 375.6,
+    "unit": "EUR",
+    "volume": 88.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 375.65,
+    "unit": "EUR",
+    "volume": 220.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 375.7,
+    "unit": "EUR",
+    "volume": 270.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 375.75,
+    "unit": "EUR",
+    "volume": 189.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 375.8,
+    "unit": "EUR",
+    "volume": 158.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 375.85,
+    "unit": "EUR",
+    "volume": 75.0
+   }
+  ]
+ },
+ "202611305AF26B74-1234-4070-BA2E-6FA8ED79A1FE": {
+  "date": "2026-11-30",
+  "issuer": "ING Groep N.V.",
+  "transactions": [
+   {
+    "instrument": "conditional share award",
+    "kind": "overdracht",
+    "nature": "verwerving",
+    "options": true,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 50992.0
+   }
+  ]
+ },
+ "20261202FBA98AAF-AF2C-4C3F-8066-9986CD2FADBD": {
+  "date": "2026-12-02",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": true,
+    "price": 1051.2,
+    "unit": "EUR",
+    "volume": 1500.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": true,
+    "price": 309.2,
+    "unit": "EUR",
+    "volume": 1500.0
+   },
+   {
+    "instrument": "personeelsoptie",
+    "kind": "uitoefening ((personeels-)opties)",
+    "nature": "vervreemding",
+    "options": true,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 1500.0
+   }
+  ]
  }
 }
