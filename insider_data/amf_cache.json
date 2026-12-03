@@ -3434,5 +3434,47 @@
     "volume": 34600.0
    }
   ]
+ },
+ "2026DD1153931": {
+  "date": "2026-12-03",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-11-30",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 46.0,
+    "volume": 7680.0
+   }
+  ]
+ },
+ "2026DD1154042": {
+  "date": "2026-12-03",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-02",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 23.329,
+    "volume": 25000.0
+   }
+  ]
+ },
+ "2026DD1154052": {
+  "date": "2026-12-03",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-02",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 23.0,
+    "volume": 25000.0
+   }
+  ]
  }
 }
