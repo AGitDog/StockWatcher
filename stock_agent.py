@@ -2616,9 +2616,151 @@ def _fx_close_series(from_currency: str, to_currency: str) -> pd.Series | None:
     return series if not series.empty else None
 
 
-@lru_cache(maxsize=128)
+def _first_row_float(df: pd.DataFrame, keys: tuple[str, ...] | list[str], col: Any) -> float | None:
+    """Return the first non-null numeric value among candidate row names for column ``col``."""
+    for key in keys:
+        if key in df.index:
+            val = _safe_float(df.at[key, col])
+            if val is not None:
+                return val
+    return None
+
+
+def _extract_annual_eps_series(
+    ticker: yf.Ticker,
+    income_stmt: pd.DataFrame | None,
+    info: dict[str, Any],
+) -> pd.Series:
+    """Annual EPS per quoted share.
+
+    Yahoo removed ``Diluted EPS`` / ``Basic EPS`` from the free ``fundamentals-timeseries``
+    income statement endpoint. When those rows are absent, compute EPS from annual Net Income
+    attributable to common stockholders divided by balance-sheet ordinary shares (adjusted to
+    quoted units for ADRs such as TSM 1:5 or multi-class ratios such as BRK-B 1500:1).
+    """
+    if income_stmt is None or income_stmt.empty:
+        return pd.Series(dtype=float)
+
+    for eps_key in ("Diluted EPS", "Basic EPS"):
+        if eps_key in income_stmt.index:
+            direct = pd.to_numeric(income_stmt.loc[eps_key], errors="coerce").dropna()
+            if not direct.empty:
+                return direct
+
+    ni_keys = ("Diluted NI Availto Com Stockholders", "Net Income Common Stockholders", "Net Income")
+    ni_vals: dict[Any, float] = {}
+    for col in income_stmt.columns:
+        val = _first_row_float(income_stmt, ni_keys, col)
+        if val is not None:
+            ni_vals[col] = val
+    if not ni_vals:
+        return pd.Series(dtype=float)
+
+    balance_sheet = _safe_dataframe(lambda: ticker.balance_sheet)
+    if balance_sheet is None or balance_sheet.empty:
+        return pd.Series(dtype=float)
+
+    sh_keys = ("Ordinary Shares Number", "Share Issued")
+    sh_vals: dict[Any, float] = {}
+    for col in balance_sheet.columns:
+        val = _first_row_float(balance_sheet, sh_keys, col)
+        if val is not None and val > 0:
+            sh_vals[col] = val
+    if not sh_vals:
+        return pd.Series(dtype=float)
+
+    sh_series = pd.Series(sh_vals, dtype=float)
+    sh_sorted = sorted(sh_vals.items(), key=lambda pair: pd.to_datetime(pair[0]))
+    latest_bs_shares = sh_sorted[-1][1]
+    quoted_shares = _safe_float(info.get("impliedSharesOutstanding")) or _safe_float(info.get("sharesOutstanding"))
+    if quoted_shares and quoted_shares > 0 and latest_bs_shares > 0:
+        unit_ratio = latest_bs_shares / quoted_shares
+        if unit_ratio < 0.5 or unit_ratio > 1.8:
+            sh_series = sh_series * (quoted_shares / latest_bs_shares)
+
+    sh_by_date: dict[Any, float] = {}
+    for col, val in sh_series.items():
+        try:
+            dt_norm = pd.to_datetime(col)
+            if dt_norm.tzinfo is not None:
+                dt_norm = dt_norm.tz_localize(None)
+            sh_by_date[dt_norm.date()] = float(val)
+        except Exception:
+            continue
+
+    eps_data: dict[Any, float] = {}
+    for col, ni_val in ni_vals.items():
+        try:
+            dt_norm = pd.to_datetime(col)
+            if dt_norm.tzinfo is not None:
+                dt_norm = dt_norm.tz_localize(None)
+            shares = sh_by_date.get(dt_norm.date())
+            if shares and shares > 0:
+                eps_data[col] = ni_val / shares
+        except Exception:
+            continue
+    return pd.Series(eps_data, dtype=float)
+
+
+def has_extended_fundamentals_data(ext: dict[str, Any] | None) -> bool:
+    """True when Yahoo returned real company figures rather than an empty/throttled payload."""
+    if not isinstance(ext, dict):
+        return False
+    return any(
+        ext.get(key) is not None and ext.get(key) != []
+        for key in (
+            "current_price",
+            "market_cap",
+            "trailing_pe",
+            "forward_pe",
+            "dividend_rate",
+            "dividend_yield_pct",
+            "gross_margin_ttm",
+            "operating_margin_ttm",
+            "gross_margin_history",
+            "operating_cost_history",
+            "pe_trend",
+            "dividend_history",
+        )
+    )
+
+
+_EXTENDED_FUNDAMENTALS_TTL = 3600
+_EXTENDED_FUNDAMENTALS_MAXSIZE = 128
+_extended_fundamentals_lock = threading.Lock()
+_extended_fundamentals_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+
+
+def _clear_extended_fundamentals_memory_cache(symbol: str | None = None) -> None:
+    with _extended_fundamentals_lock:
+        if symbol is None:
+            _extended_fundamentals_cache.clear()
+        else:
+            _extended_fundamentals_cache.pop(symbol, None)
+
+
 def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
     """Fetch extended fundamentals: German company profile, P/E metrics & trend, and dividend history/streak."""
+    now_ts = time.monotonic()
+    with _extended_fundamentals_lock:
+        cached = _extended_fundamentals_cache.get(symbol)
+        if cached is not None and (now_ts - cached[0]) < _EXTENDED_FUNDAMENTALS_TTL:
+            return cached[1]
+
+    result = _fetch_company_extended_fundamentals_uncached(symbol)
+    if has_extended_fundamentals_data(result):
+        with _extended_fundamentals_lock:
+            if len(_extended_fundamentals_cache) >= _EXTENDED_FUNDAMENTALS_MAXSIZE and symbol not in _extended_fundamentals_cache:
+                oldest_key = next(iter(_extended_fundamentals_cache))
+                _extended_fundamentals_cache.pop(oldest_key, None)
+            _extended_fundamentals_cache[symbol] = (now_ts, result)
+    return result
+
+
+fetch_company_extended_fundamentals.cache_clear = _clear_extended_fundamentals_memory_cache  # type: ignore[attr-defined]
+
+
+def _fetch_company_extended_fundamentals_uncached(symbol: str) -> dict[str, Any]:
     ticker = yf.Ticker(symbol)
     info = _safe_get(lambda: ticker.get_info(), {}) or {}
 
@@ -2636,9 +2778,9 @@ def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
 
     pe_trend: list[dict[str, Any]] = []
     income_stmt = _safe_dataframe(lambda: ticker.income_stmt)
-    if income_stmt is not None and not income_stmt.empty and "Diluted EPS" in income_stmt.index:
-        eps_series = income_stmt.loc["Diluted EPS"].dropna()
-        hist = _safe_dataframe(lambda: ticker.history(period="5y"))
+    eps_series = _extract_annual_eps_series(ticker, income_stmt, info)
+    if not eps_series.empty:
+        hist = clean_price_history(_safe_dataframe(lambda: ticker.history(period="5y", auto_adjust=False)))
         fx_series = _fx_close_series(main_currency, financial_currency)
         if hist is not None and not hist.empty:
             hist_clean = hist.copy()
@@ -2651,7 +2793,7 @@ def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
                         dt = dt.tz_localize(None)
                     eps_float = float(eps_val)
                     nearby = hist_clean[hist_clean.index <= dt]
-                    close_val = float(nearby["Close"].iloc[-1]) if not nearby.empty else None
+                    close_val = _safe_float(nearby["Close"].iloc[-1]) if not nearby.empty else None
                     # Price per share in the currency of the EPS (pence to pounds, then FX if needed)
                     price_in_eps_currency = close_val / price_divisor if close_val else None
                     if price_in_eps_currency and main_currency != financial_currency:
@@ -2678,7 +2820,7 @@ def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
         try:
             div_series = divs.iloc[:, 0] if isinstance(divs, pd.DataFrame) else divs
             annual_divs = div_series.groupby(div_series.index.year).sum()
-            hist_max = _safe_dataframe(lambda: ticker.history(period="max"))
+            hist_max = clean_price_history(_safe_dataframe(lambda: ticker.history(period="max", auto_adjust=False)))
             if hist_max is not None and not hist_max.empty:
                 hist_max_clean = hist_max.copy()
                 if hist_max_clean.index.tz is not None:
@@ -2687,7 +2829,9 @@ def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
                 for y in all_years[-15:]:
                     val = float(annual_divs.loc[y])
                     y_slice = hist_max_clean[hist_max_clean.index.year == y]
-                    close_val = float(y_slice["Close"].iloc[-1]) if not y_slice.empty else None
+                    close_val = _safe_float(y_slice["Close"].iloc[-1]) if not y_slice.empty else None
+                    if close_val is None and y == current_year:
+                        close_val = _safe_float(info.get("currentPrice")) or _safe_float(info.get("regularMarketPrice"))
                     y_pct = round((val / close_val) * 100, 2) if (close_val and close_val > 0) else None
                     
                     prev_idx = all_years.index(y) - 1
@@ -2755,13 +2899,18 @@ def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
     gross_margin_history: list[dict[str, Any]] = []
     operating_cost_history: list[dict[str, Any]] = []
     if income_stmt is not None and not income_stmt.empty:
-        rev_key = "Total Revenue" if "Total Revenue" in income_stmt.index else ("Operating Revenue" if "Operating Revenue" in income_stmt.index else None)
-        gp_key = "Gross Profit" if "Gross Profit" in income_stmt.index else None
-
-        opex_key = next((k for k in ["Operating Expense", "Total Operating Expense", "Operating Expenses"] if k in income_stmt.index), None)
-        rd_key = next((k for k in ["Research And Development", "Research & Development", "Research and Development"] if k in income_stmt.index), None)
-        sga_key = next((k for k in ["Selling General And Administration", "Selling General Administrative", "Selling General and Administrative", "Selling, General and Administrative", "General And Administrative Expense"] if k in income_stmt.index), None)
-        op_inc_key = next((k for k in ["Operating Income", "Operating Profit", "EBIT", "Ebit", "Operating Profit / Loss"] if k in income_stmt.index), None)
+        rev_keys = ("Total Revenue", "Operating Revenue")
+        gp_keys = ("Gross Profit",)
+        opex_keys = ("Operating Expense", "Total Operating Expense", "Operating Expenses")
+        rd_keys = ("Research And Development", "Research & Development", "Research and Development")
+        sga_keys = (
+            "Selling General And Administration",
+            "Selling General Administrative",
+            "Selling General and Administrative",
+            "Selling, General and Administrative",
+            "General And Administrative Expense",
+        )
+        op_inc_keys = ("Operating Income", "Operating Profit", "Total Operating Income As Reported", "EBIT", "Ebit", "Operating Profit / Loss")
 
         col_dates = []
         for c in income_stmt.columns:
@@ -2773,8 +2922,19 @@ def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
 
         for dt, c in col_dates:
             year = int(dt.year)
-            rev_val = _safe_float(income_stmt.at[rev_key, c]) if rev_key else None
-            gp_val = _safe_float(income_stmt.at[gp_key, c]) if gp_key else None
+            rev_val = _first_row_float(income_stmt, rev_keys, c)
+            gp_val = _first_row_float(income_stmt, gp_keys, c)
+            opex_val = _first_row_float(income_stmt, opex_keys, c)
+            rd_val = _first_row_float(income_stmt, rd_keys, c)
+            sga_val = _first_row_float(income_stmt, sga_keys, c)
+            op_inc_val = _first_row_float(income_stmt, op_inc_keys, c)
+            if op_inc_val is None and gp_val is not None and opex_val is not None:
+                op_inc_val = round(gp_val - opex_val, 2)
+
+            # Skip trailing stub columns from Yahoo that carry neither revenue, gross profit nor operating profit
+            if rev_val is None and gp_val is None and op_inc_val is None:
+                continue
+
             margin_pct = round((gp_val / rev_val) * 100, 2) if (gp_val is not None and rev_val and rev_val > 0) else None
             if gp_val is not None or rev_val is not None:
                 gross_margin_history.append({
@@ -2783,13 +2943,6 @@ def fetch_company_extended_fundamentals(symbol: str) -> dict[str, Any]:
                     "Bruttogewinn": gp_val,
                     "Bruttomarge": margin_pct,
                 })
-
-            opex_val = _safe_float(income_stmt.at[opex_key, c]) if opex_key else None
-            rd_val = _safe_float(income_stmt.at[rd_key, c]) if rd_key else None
-            sga_val = _safe_float(income_stmt.at[sga_key, c]) if sga_key else None
-            op_inc_val = _safe_float(income_stmt.at[op_inc_key, c]) if op_inc_key else None
-            if op_inc_val is None and gp_val is not None and opex_val is not None:
-                op_inc_val = round(gp_val - opex_val, 2)
 
             op_margin_pct = round((op_inc_val / rev_val) * 100, 2) if (op_inc_val is not None and rev_val and rev_val > 0) else None
             opex_ratio_pct = round((opex_val / rev_val) * 100, 2) if (opex_val is not None and rev_val and rev_val > 0) else None

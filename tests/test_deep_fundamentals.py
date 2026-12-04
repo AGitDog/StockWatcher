@@ -285,3 +285,173 @@ def test_london_stock_uses_pence_for_dividend_and_pounds_for_pe():
     assert result["pe_trend"][0]["KGV"] == 12.5  # 50 pounds / 4 pounds EPS, not 5000 / 4
     assert result["main_currency"] == "GBP" and result["financial_currency"] == "GBP"
     assert result["dividend_streak_years"] == 2  # 150 pence beats 75, 75 beats 70: no false cut from mixing units
+
+
+def test_pe_trend_computed_from_net_income_and_balance_sheet_when_eps_missing():
+    """Yahoo removed Diluted EPS from income_stmt; P/E history falls back to Net Income / Ordinary Shares."""
+    mock_ticker = MagicMock()
+    mock_ticker.get_info.return_value = {
+        "longName": "Apple Inc.",
+        "currency": "USD",
+        "financialCurrency": "USD",
+        "impliedSharesOutstanding": 15_000_000_000,
+        "currentPrice": 250.0,
+    }
+    mock_ticker.income_stmt = pd.DataFrame(
+        {
+            pd.Timestamp("2024-09-30"): [390_000_000_000.0, 90_000_000_000.0],
+            pd.Timestamp("2025-09-30"): [420_000_000_000.0, 120_000_000_000.0],
+        },
+        index=["Total Revenue", "Diluted NI Availto Com Stockholders"],
+    )
+    mock_ticker.balance_sheet = pd.DataFrame(
+        {
+            pd.Timestamp("2024-09-30"): [15_000_000_000.0],
+            pd.Timestamp("2025-09-30"): [15_000_000_000.0],
+        },
+        index=["Ordinary Shares Number"],
+    )
+    mock_ticker.history.return_value = pd.DataFrame(
+        {"Close": [180.0, 240.0]},
+        index=[pd.Timestamp("2024-09-30"), pd.Timestamp("2025-09-30")],
+    )
+    mock_ticker.dividends = pd.Series(dtype=float)
+
+    with patch("stock_agent.yf.Ticker", return_value=mock_ticker):
+        fetch_company_extended_fundamentals.cache_clear()
+        try:
+            result = fetch_company_extended_fundamentals("AAPL_NO_EPS")
+        finally:
+            fetch_company_extended_fundamentals.cache_clear()
+
+    assert len(result["pe_trend"]) == 2
+    # 2024: NI 90B / 15B shares = 6.0 EPS -> 180 / 6.0 = 30.0
+    assert result["pe_trend"][0] == {"Jahr": 2024, "EPS": 6.0, "Kurs": 180.0, "KGV": 30.0}
+    # 2025: NI 120B / 15B shares = 8.0 EPS -> 240 / 8.0 = 30.0
+    assert result["pe_trend"][1] == {"Jahr": 2025, "EPS": 8.0, "Kurs": 240.0, "KGV": 30.0}
+
+
+def test_pe_trend_normalizes_adr_share_ratio():
+    """For ADRs like TSM (1 ADR = 5 ordinary shares), balance-sheet shares are converted to ADR units."""
+    mock_ticker = MagicMock()
+    mock_ticker.get_info.return_value = {
+        "longName": "TSMC ADR",
+        "currency": "USD",
+        "financialCurrency": "USD",
+        "impliedSharesOutstanding": 5_000_000_000,  # 5B ADRs vs 25B ordinary shares
+        "currentPrice": 200.0,
+    }
+    mock_ticker.income_stmt = pd.DataFrame(
+        {pd.Timestamp("2025-12-31"): [50_000_000_000.0]},
+        index=["Net Income Common Stockholders"],
+    )
+    mock_ticker.balance_sheet = pd.DataFrame(
+        {pd.Timestamp("2025-12-31"): [25_000_000_000.0]},
+        index=["Ordinary Shares Number"],
+    )
+    mock_ticker.history.return_value = pd.DataFrame(
+        {"Close": [200.0]},
+        index=[pd.Timestamp("2025-12-31")],
+    )
+    mock_ticker.dividends = pd.Series(dtype=float)
+
+    with patch("stock_agent.yf.Ticker", return_value=mock_ticker):
+        fetch_company_extended_fundamentals.cache_clear()
+        try:
+            result = fetch_company_extended_fundamentals("TSM_ADR")
+        finally:
+            fetch_company_extended_fundamentals.cache_clear()
+
+    # 50B NI / 5B ADR units = 10.0 EPS per ADR -> 200 / 10 = 20.0 P/E (not 100.0)
+    assert result["pe_trend"] == [{"Jahr": 2025, "EPS": 10.0, "Kurs": 200.0, "KGV": 20.0}]
+
+
+def test_income_history_skips_stub_year_without_revenue_or_operating_profit():
+    """Yahoo often appends a 5th oldest year with NaN revenue/EBIT and only a single stray expense line."""
+    mock_ticker = MagicMock()
+    mock_ticker.get_info.return_value = {"longName": "Tokyo Electron", "currency": "JPY"}
+    mock_ticker.income_stmt = pd.DataFrame(
+        {
+            pd.Timestamp("2022-03-31"): [float("nan"), float("nan"), float("nan"), 150_000_000_000.0],
+            pd.Timestamp("2023-03-31"): [2_200_000_000_000.0, 980_000_000_000.0, 610_000_000_000.0, 140_000_000_000.0],
+        },
+        index=["Total Revenue", "Gross Profit", "Operating Income", "Selling General And Administration"],
+    )
+    mock_ticker.balance_sheet = pd.DataFrame()
+    mock_ticker.history.return_value = pd.DataFrame()
+    mock_ticker.dividends = pd.Series(dtype=float)
+
+    with patch("stock_agent.yf.Ticker", return_value=mock_ticker):
+        fetch_company_extended_fundamentals.cache_clear()
+        try:
+            result = fetch_company_extended_fundamentals("8035.T")
+        finally:
+            fetch_company_extended_fundamentals.cache_clear()
+
+    assert [row["Jahr"] for row in result["gross_margin_history"]] == [2023]
+    assert [row["Jahr"] for row in result["operating_cost_history"]] == [2023]
+
+
+def test_dividend_history_ignores_trailing_nan_close_bar():
+    """Before market open Yahoo appends a row with Close=NaN; dividend yield must use the last valid close."""
+    current_year = pd.Timestamp.utcnow().year
+    mock_ticker = MagicMock()
+    mock_ticker.get_info.return_value = {"longName": "Toyota Motor", "currency": "JPY", "dividendRate": 100.0}
+    mock_ticker.income_stmt = pd.DataFrame()
+    mock_ticker.balance_sheet = pd.DataFrame()
+    mock_ticker.history.return_value = pd.DataFrame(
+        {"Close": [2500.0, 3200.0, float("nan")]},
+        index=pd.to_datetime([f"{current_year - 1}-12-30", f"{current_year}-06-01", f"{current_year}-06-02"]),
+    )
+    mock_ticker.dividends = pd.Series(
+        [90.0, 100.0],
+        index=pd.to_datetime([f"{current_year - 1}-09-30", f"{current_year}-03-31"]),
+    )
+
+    with patch("stock_agent.yf.Ticker", return_value=mock_ticker):
+        fetch_company_extended_fundamentals.cache_clear()
+        try:
+            result = fetch_company_extended_fundamentals("7203.T")
+        finally:
+            fetch_company_extended_fundamentals.cache_clear()
+
+    by_year = {row["Jahr"]: row for row in result["dividend_history"]}
+    assert by_year[current_year]["Rendite (%)"] == round(100.0 / 3200.0 * 100, 2)
+
+
+def test_empty_throttled_fundamentals_are_not_cached_and_refresh_clears_both_caches():
+    """Throttled empty responses must not stick in memory or Streamlit cache, and .clear() clears both."""
+    import app
+
+    calls = {"count": 0}
+
+    def side_effect():
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return {}  # first call throttled by Yahoo
+        return {"longName": "Recovered Corp", "currentPrice": 120.0, "marketCap": 10_000_000_000}
+
+    mock_ticker = MagicMock()
+    mock_ticker.get_info.side_effect = side_effect
+    mock_ticker.income_stmt = pd.DataFrame()
+    mock_ticker.balance_sheet = pd.DataFrame()
+    mock_ticker.history.return_value = pd.DataFrame()
+    mock_ticker.dividends = pd.Series(dtype=float)
+
+    with patch("stock_agent.yf.Ticker", return_value=mock_ticker):
+        app.get_extended_fundamentals.clear("THROT")
+        try:
+            first = app.get_extended_fundamentals("THROT")
+            assert first["current_price"] is None
+            second = app.get_extended_fundamentals("THROT")
+            assert second["current_price"] == 120.0
+            assert calls["count"] == 2
+
+            # Third call hits cache; after .clear("THROT") it fetches fresh again
+            _ = app.get_extended_fundamentals("THROT")
+            assert calls["count"] == 2
+            app.get_extended_fundamentals.clear("THROT")
+            _ = app.get_extended_fundamentals("THROT")
+            assert calls["count"] == 3
+        finally:
+            app.get_extended_fundamentals.clear("THROT")

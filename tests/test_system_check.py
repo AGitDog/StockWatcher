@@ -99,6 +99,23 @@ def test_every_source_has_a_probe():
     assert len(system_check.PAGE_MARKERS) == len(__import__("app").PAGES)
 
 
+def test_company_data_probe_flags_missing_pe_history(monkeypatch):
+    mock_ticker = MagicMock()
+    mock_ticker.get_news.return_value = [{"title": "Headline"}]
+    mock_ticker.get_calendar.return_value = {"Earnings Date": "2026-01-30"}
+    mock_ticker.get_earnings_dates.return_value = None
+    mock_ticker.get_shares_full.return_value = [100, 100]
+    import pandas as pd
+
+    mock_ticker.income_stmt = pd.DataFrame({"2025-09-30": [100.0]}, index=["Total Revenue"])
+    mock_ticker.dividends = pd.Series([1.0])
+    monkeypatch.setattr("yfinance.Ticker", lambda symbol: mock_ticker)
+    monkeypatch.setattr("stock_agent.fetch_company_extended_fundamentals", MagicMock(return_value={"pe_trend": []}, cache_clear=lambda *_: None))
+
+    ok, detail = system_check.probe_yahoo_company_data()
+    assert not ok and "keine historische KGV-Reihe" in detail
+
+
 def test_sunday_workflow_replaces_the_monday_check():
     workflow = (ROOT / ".github" / "workflows" / "weekly_check.yml").read_text(encoding="utf-8")
     assert "cron: '0 10 * * 0'" in workflow  # Sunday

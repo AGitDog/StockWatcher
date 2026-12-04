@@ -136,6 +136,7 @@ def probe_yahoo_analysts() -> tuple[bool, str]:
 
 
 def probe_yahoo_company_data() -> tuple[bool, str]:
+    import stock_agent
     import yfinance as yf
 
     ticker = yf.Ticker("AAPL")
@@ -146,6 +147,8 @@ def probe_yahoo_company_data() -> tuple[bool, str]:
     shares = ticker.get_shares_full(start=(date.today() - timedelta(days=400)).isoformat())
     income = ticker.income_stmt
     dividends = ticker.dividends
+    stock_agent.fetch_company_extended_fundamentals.cache_clear("AAPL")
+    ext = stock_agent.fetch_company_extended_fundamentals("AAPL")
     problems = []
     if not any(titles):
         problems.append("News ohne Titel")
@@ -155,9 +158,11 @@ def probe_yahoo_company_data() -> tuple[bool, str]:
         problems.append("keine Aktienanzahl-Historie")
     if income is None or income.empty or "Total Revenue" not in income.index:
         problems.append("GuV ohne Total Revenue")
+    if not ext.get("pe_trend"):
+        problems.append("keine historische KGV-Reihe")
     if dividends is None or dividends.empty:
         problems.append("keine Dividenden")
-    return not problems, "; ".join(problems) or "News, Termine, Aktienanzahl, GuV, Dividenden"
+    return not problems, "; ".join(problems) or "News, Termine, Aktienanzahl, GuV, KGV-Historie, Dividenden"
 
 
 def probe_yahoo_insider() -> tuple[bool, str]:

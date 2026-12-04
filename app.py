@@ -14,6 +14,7 @@ from stock_agent import (
     build_symbol_signal_monitor,
     build_symbol_summary,
     fetch_company_extended_fundamentals,
+    has_extended_fundamentals_data,
     parse_watchlist_text,
     parse_symbol_mappings,
     add_watchlist_peer_context,
@@ -106,8 +107,29 @@ def get_symbol_signal_monitor(entry: str, symbol_mappings: dict):
 
 
 @st.cache_data(show_spinner=False, ttl=3600, persist="disk")
-def get_extended_fundamentals(symbol: str):
+def _cached_extended_fundamentals(symbol: str):
     return fetch_company_extended_fundamentals(symbol)
+
+
+def clear_extended_fundamentals_cache(symbol: str | None = None) -> None:
+    fetch_company_extended_fundamentals.cache_clear(symbol)
+    try:
+        if symbol is not None:
+            _cached_extended_fundamentals.clear(symbol)
+        else:
+            _cached_extended_fundamentals.clear()
+    except TypeError:
+        _cached_extended_fundamentals.clear()
+
+
+def get_extended_fundamentals(symbol: str):
+    ext = _cached_extended_fundamentals(symbol)
+    if not has_extended_fundamentals_data(ext):
+        clear_extended_fundamentals_cache(symbol)
+    return ext
+
+
+get_extended_fundamentals.clear = clear_extended_fundamentals_cache  # type: ignore[attr-defined]
 
 
 def load_mapping_text() -> str:
@@ -580,10 +602,6 @@ def render_watchlist_signal_monitor(mapping_text: str):
                     get_extended_fundamentals.clear(item["symbol"])
                     st.rerun()
 
-            # Extended Fundamentals & Profile
-            with st.spinner("Lade Unternehmenszahlen & Profil..."):
-                ext = get_extended_fundamentals(item["symbol"])
-
             peer_context = item.get("peer_context", {})
             score_v3 = item.get("brodel_score_v3")
             kpi_cols = st.columns(4)
@@ -655,6 +673,10 @@ def render_watchlist_signal_monitor(mapping_text: str):
                     st.info("Noch keine Verlaufsdaten vorhanden.")
 
             with detail_tab_fundamentals:
+                with st.spinner("Lade Unternehmenszahlen & Profil..."):
+                    ext = get_extended_fundamentals(item["symbol"])
+                if not has_extended_fundamentals_data(ext):
+                    st.warning("Yahoo Finance hat für diese Aktie aktuell keine Fundamentaldaten geliefert (mögliche Abruf-Pause). Ein Klick auf „Daten neu laden“ fragt sie frisch ab.")
                 render_company_values(ext)
 
 
