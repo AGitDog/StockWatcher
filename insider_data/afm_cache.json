@@ -1811,6 +1811,21 @@
    }
   ]
  },
+ "2026120274CA5BF0-1A66-4C28-89A2-2F6145A233EA": {
+  "date": "2026-12-02",
+  "issuer": "Euronext N.V.",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 174.9,
+    "unit": "EUR",
+    "volume": 1190.0
+   }
+  ]
+ },
  "20261202FBA98AAF-AF2C-4C3F-8066-9986CD2FADBD": {
   "date": "2026-12-02",
   "issuer": "argenx SE",
