@@ -7,8 +7,10 @@ name: Update Stock Signals
 # Times in UTC: the US closes at 21:00 (winter) or 20:00 (summer).
 on:
   schedule:
-    - cron: '35 21 * * 1-5'   # main start after the US close, Monday to Friday
-    - cron: '35 3 * * 2-6'    # backup start the next morning
+    # GitHub can delay scheduled runs by 12-16 hours. Triggering every 4 hours guarantees at least
+    # two runs land inside the off-market window (21:00-08:00 UTC, plus Saturday catch-up for Friday);
+    # run_check.py exits in seconds whenever the day is already done or exchanges are open.
+    - cron: '35 1,5,9,13,17,21 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -31,6 +33,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       run: ${{ steps.decide.outputs.run }}
+      now: ${{ steps.decide.outputs.now }}
     steps:
     - uses: actions/checkout@v4
       with:
@@ -39,9 +42,11 @@ jobs:
       env:
         FORCE: ${{ inputs.force }}
       run: |
-        if [ "$FORCE" = "true" ]; then RUN=true; else RUN=$(python3 run_check.py); fi
-        echo "Kette noetig: $RUN"
+        NOW_UTC=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+        if [ "$FORCE" = "true" ]; then RUN=true; else RUN=$(SNAPSHOT_NOW_UTC="$NOW_UTC" python3 run_check.py); fi
+        echo "Zeitpunkt: $NOW_UTC, Kette noetig: $RUN"
         echo "run=$RUN" >> "$GITHUB_OUTPUT"
+        echo "now=$NOW_UTC" >> "$GITHUB_OUTPUT"
 
   update-signals:
     needs: check
@@ -76,6 +81,7 @@ jobs:
       env:
         FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        SNAPSHOT_NOW_UTC: ${{ needs.check.outputs.now }}
       run: python update_signals.py --group "${{ matrix.group }}"
 
     - name: Commit and Push changes
@@ -114,6 +120,8 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
     - name: Run paper bot
+      env:
+        SNAPSHOT_NOW_UTC: ${{ needs.check.outputs.now }}
       run: python paper_bot.py run
     - name: Commit and Push changes
       run: |

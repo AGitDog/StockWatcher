@@ -946,5 +946,40 @@ def test_save_signal_snapshot_appends_on_different_day(tmp_path):
     assert history[1]["items"][0]["brodel_score"] == 85
 
 
+def test_gemini_generate_text_uses_primary_model_and_falls_back_to_v1beta():
+    """google-genai >= 3.8 defaults to API v1 (gemini-3.5-flash-lite); on failure it falls back to v1beta alias."""
+    import stock_agent
+
+    primary_client = MagicMock()
+    primary_client.models.generate_content.return_value = MagicMock(text="1. BULLISH")
+
+    with patch.object(stock_agent, "genai", create=True) as mock_genai:
+        mock_genai.Client.return_value = primary_client
+        text = stock_agent._gemini_generate_text("fake-key", "test prompt")
+
+    assert text == "1. BULLISH"
+    mock_genai.Client.assert_called_once_with(api_key="fake-key")
+    primary_client.models.generate_content.assert_called_once_with(
+        model=stock_agent.GEMINI_PRIMARY_MODEL,
+        contents="test prompt",
+    )
+
+    failing_client = MagicMock()
+    failing_client.models.generate_content.side_effect = RuntimeError("404 NOT_FOUND")
+    beta_client = MagicMock()
+    beta_client.models.generate_content.return_value = MagicMock(text="1. BEARISH")
+
+    with patch.object(stock_agent, "genai", create=True) as mock_genai:
+        mock_genai.Client.side_effect = [failing_client, beta_client]
+        fallback_text = stock_agent._gemini_generate_text("fake-key", "test prompt")
+
+    assert fallback_text == "1. BEARISH"
+    assert mock_genai.Client.call_args_list[1].kwargs["http_options"] == {"api_version": "v1beta"}
+    beta_client.models.generate_content.assert_called_once_with(
+        model=stock_agent.GEMINI_FALLBACK_MODEL,
+        contents="test prompt",
+    )
+
+
 
 

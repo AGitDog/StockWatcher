@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
@@ -390,18 +391,32 @@ def ensure_signal_history_dir(directory: str = DEFAULT_SIGNAL_HISTORY_DIR) -> Pa
 MAX_SIGNAL_HISTORY_SNAPSHOTS = 3665
 
 
-# Runs after midnight UTC (delayed US runs, GitHub starts up to 8 hours late) still belong to the
-# previous trading day. The first group of a day is scheduled for 10:30 UTC.
+# Runs after midnight UTC (delayed US runs, GitHub starts hours late) still belong to the
+# previous trading day. Saturday catch-up runs also count towards Friday's completed trading day.
 SNAPSHOT_DAY_SHIFT_HOURS = 9
 
 
+def _resolve_utc_now(now: datetime | None = None) -> datetime:
+    """Return ``now`` or ``SNAPSHOT_NOW_UTC`` (pinned at workflow chain start), else current UTC."""
+    if now is not None:
+        return now
+    raw = os.environ.get("SNAPSHOT_NOW_UTC", "").strip()
+    if raw:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc)
+
+
 def snapshot_day(now: datetime | None = None) -> str:
-    now = now or datetime.now(timezone.utc)
-    return (now - timedelta(hours=SNAPSHOT_DAY_SHIFT_HOURS)).date().isoformat()
+    now = _resolve_utc_now(now)
+    day = (now - timedelta(hours=SNAPSHOT_DAY_SHIFT_HOURS)).date()
+    if day.weekday() == 5:
+        day -= timedelta(days=1)
+    return day.isoformat()
 
 
 def snapshot_timestamp(now: datetime | None = None) -> str:
-    now = now or datetime.now(timezone.utc)
+    now = _resolve_utc_now(now)
     day = snapshot_day(now)
     return now.strftime("%Y-%m-%dT%H:%M:%SZ") if now.date().isoformat() == day else f"{day}T23:59:59Z"
 
@@ -1893,6 +1908,21 @@ def _analyze_news_sentiment(headlines: list[str]) -> dict[str, Any]:
     return _analyze_sentiment_keywords(headlines)
 
 
+GEMINI_PRIMARY_MODEL = "gemini-3.5-flash-lite"
+GEMINI_FALLBACK_MODEL = "gemini-flash-latest"
+
+
+def _gemini_generate_text(api_key: str, prompt: str) -> str:
+    """Call Gemini Flash on API v1 (gemini-3.5-flash-lite), falling back to v1beta alias if needed."""
+    client = genai.Client(api_key=api_key)
+    try:
+        response = client.models.generate_content(model=GEMINI_PRIMARY_MODEL, contents=prompt)
+    except Exception:
+        beta_client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
+        response = beta_client.models.generate_content(model=GEMINI_FALLBACK_MODEL, contents=prompt)
+    return (response.text or "") if response else ""
+
+
 def _analyze_sentiment_gemini(headlines: list[str]) -> dict[str, Any]:
     """Call Gemini Flash to analyze sentiment of news headlines."""
     from config_loader import get_secret
@@ -1900,8 +1930,6 @@ def _analyze_sentiment_gemini(headlines: list[str]) -> dict[str, Any]:
     api_key = get_secret("gemini", "api_key")
     if not api_key:
         raise RuntimeError("No Gemini API key configured")
-
-    client = genai.Client(api_key=api_key)
 
     numbered = "\n".join(f"{i+1}. {h}" for i, h in enumerate(headlines[:10]))
     prompt = (
@@ -1912,12 +1940,7 @@ def _analyze_sentiment_gemini(headlines: list[str]) -> dict[str, Any]:
         f"\nHeadlines:\n{numbered}"
     )
 
-    response = client.models.generate_content(
-        model="gemini-flash-latest",
-        contents=prompt,
-    )
-
-    text = response.text.upper()
+    text = _gemini_generate_text(api_key, prompt).upper()
     bullish = text.count("BULLISH")
     bearish = text.count("BEARISH")
     total = bullish + bearish + text.count("NEUTRAL")
@@ -2530,19 +2553,15 @@ def generate_german_company_summary(symbol: str, info: dict[str, Any]) -> str:
             from config_loader import get_secret
             api_key = get_secret("gemini", "api_key")
             if api_key:
-                client = genai.Client(api_key=api_key)
                 prompt = (
                     f"Fasse die folgende Unternehmensbeschreibung von {name} ({symbol}) "
                     f"in 2 bis 3 prägnanten, professionellen deutschen Sätzen zusammen. "
                     f"Erkläre kurz das Kerngeschäft, Hauptprodukte/Dienstleistungen und die Marktstellung. "
                     f"Antworte ausschließlich mit dem deutschen Fließtext:\n\n{raw_summary[:1500]}"
                 )
-                response = client.models.generate_content(
-                    model="gemini-flash-latest",
-                    contents=prompt,
-                )
-                if response and response.text:
-                    return response.text.strip()
+                generated = _gemini_generate_text(api_key, prompt).strip()
+                if generated:
+                    return generated
         except Exception:
             pass
 

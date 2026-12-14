@@ -46,7 +46,7 @@ from typing import Any, Callable
 import pandas as pd
 
 import snapshot_store
-from stock_agent import ensure_brodel_v2, load_signal_snapshot_history, primary_score, snapshot_day
+from stock_agent import _resolve_utc_now, ensure_brodel_v2, load_signal_snapshot_history, primary_score, snapshot_day
 
 STATE_FILE = Path("bot_depot/state.json")
 WATCHLIST_NAME = "meine_watchlist.txt"
@@ -596,7 +596,7 @@ def run(
     loader: Callable[[list[str], date], dict[str, pd.DataFrame]] = download_bars,
     snapshot: dict | None = None,
 ) -> dict:
-    now = now or datetime.now(timezone.utc)
+    now = _resolve_utc_now(now)
     state = load_state(state_path) or new_state(now)
     ensure_portfolios(state, now)
     if snapshot is None:

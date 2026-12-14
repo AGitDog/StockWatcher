@@ -147,14 +147,21 @@ def test_implausible_share_count_jump_gets_no_buyback_points():
     assert stock_agent._summarize_share_buyback(ticker, False)["share_change"] == pytest.approx(-0.04)
 
 
-def test_workflow_runs_only_on_weekdays():
+def test_workflow_runs_only_on_weekdays(tmp_path):
+    from datetime import datetime, timezone
     from pathlib import Path
+    import json
     import re
+    import run_check
 
     content = (Path(__file__).resolve().parent.parent / ".github/workflows/update_signals.yml").read_text(encoding="utf-8")
     crons = re.findall(r"cron: '([^']+)'", content)
-    assert crons[0].endswith("* * 1-5")  # main start Monday to Friday
-    assert crons[1].endswith("* * 2-6")  # backup the morning after
+    assert crons == ["35 1,5,9,13,17,21 * * *"]
+    assert "python3 run_check.py" in content
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps({"portfolios": {"bot": {"last_decision": "2026-11-06"}}}), encoding="utf-8")
+    for stamp in ("2026-11-07T05:35:00", "2026-11-07T21:35:00", "2026-11-08T05:35:00", "2026-11-08T21:35:00", "2026-11-09T05:35:00"):
+        assert run_check.needs_run(datetime.fromisoformat(stamp).replace(tzinfo=timezone.utc), state) is False
 
 
 def test_finnhub_brake_allows_55_calls_per_minute():

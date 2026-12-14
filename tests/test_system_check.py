@@ -116,6 +116,30 @@ def test_company_data_probe_flags_missing_pe_history(monkeypatch):
     assert not ok and "keine historische KGV-Reihe" in detail
 
 
+def test_company_data_probe_accepts_operating_revenue_without_total_revenue(monkeypatch):
+    import pandas as pd
+
+    mock_ticker = MagicMock()
+    mock_ticker.get_news.return_value = [{"title": "Headline"}]
+    mock_ticker.get_calendar.return_value = {"Earnings Date": "2026-01-30"}
+    mock_ticker.get_earnings_dates.return_value = None
+    mock_ticker.get_shares_full.return_value = [100, 100]
+    mock_ticker.income_stmt = pd.DataFrame({"2026-09-30": [478_834_000_000.0]}, index=["Operating Revenue"])
+    mock_ticker.dividends = pd.Series([1.0])
+    monkeypatch.setattr("yfinance.Ticker", lambda symbol: mock_ticker)
+    monkeypatch.setattr(
+        "stock_agent.fetch_company_extended_fundamentals",
+        MagicMock(return_value={"pe_trend": [{"Jahr": 2026, "KGV": 35.0}]}, cache_clear=lambda *_: None),
+    )
+
+    ok, detail = system_check.probe_yahoo_company_data()
+    assert ok and "GuV" in detail
+
+    mock_ticker.income_stmt = pd.DataFrame({"2026-09-30": [100.0]}, index=["Net Income"])
+    ok_missing, detail_missing = system_check.probe_yahoo_company_data()
+    assert not ok_missing and "GuV ohne Umsatzzeile" in detail_missing
+
+
 def test_sunday_workflow_replaces_the_monday_check():
     workflow = (ROOT / ".github" / "workflows" / "weekly_check.yml").read_text(encoding="utf-8")
     assert "cron: '0 10 * * 0'" in workflow  # Sunday

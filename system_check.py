@@ -135,6 +135,9 @@ def probe_yahoo_analysts() -> tuple[bool, str]:
     return not problems, "; ".join(problems) or "Revisionen, Kursziele, Empfehlungen, Hoch-/Herabstufungen"
 
 
+REVENUE_ROWS = ("Total Revenue", "Operating Revenue")
+
+
 def probe_yahoo_company_data() -> tuple[bool, str]:
     import stock_agent
     import yfinance as yf
@@ -156,8 +159,8 @@ def probe_yahoo_company_data() -> tuple[bool, str]:
         problems.append("kein Termin der Quartalszahlen")
     if shares is None or len(shares) < 2:
         problems.append("keine Aktienanzahl-Historie")
-    if income is None or income.empty or "Total Revenue" not in income.index:
-        problems.append("GuV ohne Total Revenue")
+    if income is None or income.empty or not any(row in income.index for row in REVENUE_ROWS):
+        problems.append("GuV ohne Umsatzzeile (Total/Operating Revenue)")
     if not ext.get("pe_trend"):
         problems.append("keine historische KGV-Reihe")
     if dividends is None or dividends.empty:
