@@ -1,116 +1,4 @@
 {
- "2026DD1132999": {
-  "date": "2026-08-11",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-10",
-    "instrument": "action",
-    "nature": "acquisition",
-    "options": false,
-    "price": 304.2508,
-    "volume": 250.0
-   }
-  ]
- },
- "2026DD1133089": {
-  "date": "2026-08-11",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-07",
-    "instrument": "options de souscription",
-    "nature": "exercice",
-    "options": true,
-    "price": 51.93,
-    "volume": 3300.0
-   }
-  ]
- },
- "2026DD1133097": {
-  "date": "2026-08-11",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-07",
-    "instrument": "options de souscription",
-    "nature": "exercice",
-    "options": true,
-    "price": 58.7,
-    "volume": 4485.0
-   }
-  ]
- },
- "2026DD1133104": {
-  "date": "2026-08-11",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-07",
-    "instrument": "options de souscription",
-    "nature": "exercice",
-    "options": true,
-    "price": 51.93,
-    "volume": 4144.0
-   }
-  ]
- },
- "2026DD1133109": {
-  "date": "2026-08-11",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-07",
-    "instrument": "options de souscription",
-    "nature": "exercice",
-    "options": true,
-    "price": 51.93,
-    "volume": 194.0
-   }
-  ]
- },
- "2026DD1133395": {
-  "date": "2026-08-13",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-11",
-    "instrument": "action",
-    "nature": "cession",
-    "options": true,
-    "price": 28.54,
-    "volume": 4815.0
-   }
-  ]
- },
- "2026DD1133521": {
-  "date": "2026-08-14",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-12",
-    "instrument": "action",
-    "nature": "cession",
-    "options": false,
-    "price": 20.05,
-    "volume": 1018.33
-   }
-  ]
- },
- "2026DD1133556": {
-  "date": "2026-08-14",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-12",
-    "instrument": "action",
-    "nature": "cession",
-    "options": true,
-    "price": 28.45,
-    "volume": 10989.0
-   }
-  ]
- },
  "2026DD1133806": {
   "date": "2026-08-17",
   "transactions": [
@@ -3572,6 +3460,160 @@
     "options": false,
     "price": 96.0,
     "volume": 3980.0
+   }
+  ]
+ },
+ "2026DD1165147": {
+  "date": "2026-12-09",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-08",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 194.4538,
+    "volume": 71284.0
+   }
+  ]
+ },
+ "2026DD1165244": {
+  "date": "2026-12-10",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-09",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 108.0,
+    "volume": 150.0
+   }
+  ]
+ },
+ "2026DD1165250": {
+  "date": "2026-12-10",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-09",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 50.5,
+    "volume": 10000.0
+   }
+  ]
+ },
+ "2026DD1165277": {
+  "date": "2026-12-10",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-09",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 23.5282,
+    "volume": 12700.0
+   }
+  ]
+ },
+ "2026DD1165278": {
+  "date": "2026-12-10",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-09",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 23.65,
+    "volume": 20000.0
+   }
+  ]
+ },
+ "2026DD1165314": {
+  "date": "2026-12-10",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-08",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 310.3,
+    "volume": 2648.0
+   }
+  ]
+ },
+ "2026DD1165513": {
+  "date": "2026-12-11",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-09",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 50.6082,
+    "volume": 50000.0
+   }
+  ]
+ },
+ "2026DD1165612": {
+  "date": "2026-12-11",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-10",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 22.9323,
+    "volume": 20000.0
+   }
+  ]
+ },
+ "2026DD1165757": {
+  "date": "2026-12-14",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-10",
+    "instrument": "option d'achat",
+    "nature": "exercice",
+    "options": true,
+    "price": 31.081,
+    "volume": 6000.0
+   }
+  ]
+ },
+ "2026DD1165759": {
+  "date": "2026-12-14",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-10",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 45.8,
+    "volume": 6000.0
+   }
+  ]
+ },
+ "2026DD1165762": {
+  "date": "2026-12-14",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-10",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 50.4275,
+    "volume": 50000.0
    }
   ]
  }

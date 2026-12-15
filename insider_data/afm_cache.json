@@ -1891,5 +1891,38 @@
     "volume": 15000.0
    }
   ]
+ },
+ "202612088BAD474F-3F62-4413-B311-C7FF31350E10": {
+  "date": "2026-12-08",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 1094.77,
+    "unit": "EUR",
+    "volume": 2000.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": true,
+    "price": 355.4,
+    "unit": "EUR",
+    "volume": 2000.0
+   },
+   {
+    "instrument": "personeelsoptie",
+    "kind": "uitoefening ((personeels-)opties)",
+    "nature": "vervreemding",
+    "options": true,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 2000.0
+   }
+  ]
  }
 }
