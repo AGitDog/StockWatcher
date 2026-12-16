@@ -1,18 +1,4 @@
 {
- "2026DD1133806": {
-  "date": "2026-08-17",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-14",
-    "instrument": "action",
-    "nature": "cession",
-    "options": true,
-    "price": 76.23,
-    "volume": 14562.0
-   }
-  ]
- },
  "2026DD1133854": {
   "date": "2026-08-18",
   "transactions": [
@@ -3613,6 +3599,118 @@
     "nature": "cession",
     "options": false,
     "price": 50.4275,
+    "volume": 50000.0
+   }
+  ]
+ },
+ "2026DD1166117": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-11",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 51.6182,
+    "volume": 50000.0
+   }
+  ]
+ },
+ "2026DD1166118": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-11",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 167.518,
+    "volume": 3301.0
+   }
+  ]
+ },
+ "2026DD1166133": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 98.33,
+    "volume": 2300.0
+   }
+  ]
+ },
+ "2026DD1166146": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-11",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 51.0994,
+    "volume": 50000.0
+   }
+  ]
+ },
+ "2026DD1166155": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 51.7182,
+    "volume": 38783.0
+   }
+  ]
+ },
+ "2026DD1166202": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition",
+    "options": false,
+    "price": 98.5,
+    "volume": 500.0
+   }
+  ]
+ },
+ "2026DD1166206": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-10",
+    "instrument": "action",
+    "nature": "mise en nantissement",
+    "options": true,
+    "price": 27.26,
+    "volume": 83173.0
+   }
+  ]
+ },
+ "2026DD1166433": {
+  "date": "2026-12-16",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-15",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 50.7916,
     "volume": 50000.0
    }
   ]
