@@ -1,18 +1,4 @@
 {
- "2026DD1133854": {
-  "date": "2026-08-18",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-07-31",
-    "instrument": "action",
-    "nature": "acquisition",
-    "options": false,
-    "price": 1543.9747,
-    "volume": 3000.0
-   }
-  ]
- },
  "2026DD1133941": {
   "date": "2026-08-19",
   "transactions": [
@@ -3712,6 +3698,146 @@
     "options": false,
     "price": 50.7916,
     "volume": 50000.0
+   }
+  ]
+ },
+ "2026DD1166497": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 1183.0
+   }
+  ]
+ },
+ "2026DD1166546": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 739.0
+   }
+  ]
+ },
+ "2026DD1166563": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 1479.0
+   }
+  ]
+ },
+ "2026DD1166566": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 5915.0
+   }
+  ]
+ },
+ "2026DD1166592": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 5915.0
+   }
+  ]
+ },
+ "2026DD1166595": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 4436.0
+   }
+  ]
+ },
+ "2026DD1166597": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 3845.0
+   }
+  ]
+ },
+ "2026DD1166617": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 2366.0
+   }
+  ]
+ },
+ "2026DD1166618": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "acquisition definitive (vesting) d'actions de performance attribuees gratuitement",
+    "options": true,
+    "price": 0.0,
+    "volume": 4436.0
+   }
+  ]
+ },
+ "2026DD1166619": {
+  "date": "2026-12-17",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-14",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 26.11,
+    "volume": 1037.0
    }
   ]
  }
