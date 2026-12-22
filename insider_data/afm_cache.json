@@ -1,94 +1,4 @@
 {
- "20260818ECE84F23-CA97-4058-A072-2725B67FC9A7": {
-  "date": "2026-08-18",
-  "issuer": "argenx SE",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 852.86,
-    "unit": "EUR",
-    "volume": 16000.0
-   },
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "omwisseling i.v.m. uitoefening",
-    "nature": "verwerving",
-    "options": false,
-    "price": 357.5,
-    "unit": "EUR",
-    "volume": 16000.0
-   },
-   {
-    "instrument": "personeelsoptie",
-    "kind": "uitoefening ((personeels-)opties)",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 16000.0
-   }
-  ]
- },
- "202608218D09031D-1892-4368-8B70-C38E2BAA80DA": {
-  "date": "2026-08-21",
-  "issuer": "Ferrari N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 368.22,
-    "unit": "EUR",
-    "volume": 988.0
-   }
-  ]
- },
- "20260821B3ABD949-5924-4D09-98A4-A84C58B6898D": {
-  "date": "2026-08-21",
-  "issuer": "argenx SE",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": true,
-    "price": 891.7,
-    "unit": "EUR",
-    "volume": 300.0
-   },
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": true,
-    "price": 901.26,
-    "unit": "EUR",
-    "volume": 200.0
-   },
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "omwisseling i.v.m. uitoefening",
-    "nature": "verwerving",
-    "options": true,
-    "price": 309.2,
-    "unit": "EUR",
-    "volume": 500.0
-   },
-   {
-    "instrument": "personeelsoptie",
-    "kind": "uitoefening ((personeels-)opties)",
-    "nature": "vervreemding",
-    "options": true,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 500.0
-   }
-  ]
- },
  "202608250D861DED-73F4-46D6-801B-8341F92840F5": {
   "date": "2026-08-25",
   "issuer": "Euronext N.V.",
@@ -1922,6 +1832,30 @@
     "price": 0.0,
     "unit": "EUR",
     "volume": 2000.0
+   }
+  ]
+ },
+ "2026121455239EED-3FE8-440B-81D0-BD347AD7A112": {
+  "date": "2026-12-14",
+  "issuer": "Ferrari N.V.",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 370.3,
+    "unit": "EUR",
+    "volume": 232.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 370.35,
+    "unit": "EUR",
+    "volume": 173.0
    }
   ]
  }

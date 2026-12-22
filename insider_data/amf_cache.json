@@ -1,18 +1,4 @@
 {
- "2026DD1134352": {
-  "date": "2026-08-21",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-20",
-    "instrument": "action",
-    "nature": "cession",
-    "options": true,
-    "price": 101.8666,
-    "volume": 3848.0
-   }
-  ]
- },
  "2026DD1134558": {
   "date": "2026-08-24",
   "transactions": [
@@ -3866,6 +3852,48 @@
     "options": false,
     "price": 45.9689,
     "volume": 142890.0
+   }
+  ]
+ },
+ "2026DD1167256": {
+  "date": "2026-12-21",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-17",
+    "instrument": "parts du fcpe  esop capgemini",
+    "nature": "souscription",
+    "options": false,
+    "price": 106.89,
+    "volume": 29.8098
+   }
+  ]
+ },
+ "2026DD1167298": {
+  "date": "2026-12-21",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 94.5663,
+    "volume": 756.0
+   }
+  ]
+ },
+ "2026DD1167332": {
+  "date": "2026-12-21",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 94.5529,
+    "volume": 2144.0
    }
   ]
  }
