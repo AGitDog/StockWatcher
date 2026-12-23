@@ -23,7 +23,7 @@
   "exit_days": 5
  },
  "started": "2026-11-06",
- "last_run": "2026-12-22T02:51:09Z",
+ "last_run": "2026-12-23T01:42:41Z",
  "portfolios": {
   "bot": {
    "label": "Brodel 2.0 ab 60",
@@ -45,7 +45,7 @@
      "last_price": 100.77999877929688,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4906.63
+     "last_value_eur": 4894.68
     },
     {
      "symbol": "CPAY",
@@ -61,7 +61,7 @@
      "last_price": 458.6300048828125,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5152.87
+     "last_value_eur": 5140.33
     },
     {
      "symbol": "FTV",
@@ -77,7 +77,7 @@
      "last_price": 64.37999725341797,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5063.33
+     "last_value_eur": 5051.0
     },
     {
      "symbol": "GEHC",
@@ -93,7 +93,7 @@
      "last_price": 77.81999969482422,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4881.71
+     "last_value_eur": 4869.82
     },
     {
      "symbol": "PYPL",
@@ -109,7 +109,7 @@
      "last_price": 55.41999816894531,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4825.64
+     "last_value_eur": 4813.89
     },
     {
      "symbol": "SU.TO",
@@ -122,10 +122,10 @@
      "cost_eur": 4939.93,
      "high_close": 99.66000366210938,
      "stop": 84.711003,
-     "last_price": 95.72000122070312,
-     "last_day": "2026-12-21",
+     "last_price": 97.30999755859375,
+     "last_day": "2026-12-22",
      "currency": "CAD",
-     "last_value_eur": 5034.1
+     "last_value_eur": 5126.74
     },
     {
      "symbol": "SSE.L",
@@ -138,10 +138,10 @@
      "cost_eur": 4998.63,
      "high_close": 2780.0,
      "stop": 2363.0,
-     "last_price": 2648.0,
-     "last_day": "2026-12-18",
+     "last_price": 2635.0,
+     "last_day": "2026-12-21",
      "currency": "GBP",
-     "last_value_eur": 5007.77
+     "last_value_eur": 4970.04
     },
     {
      "symbol": "LSEG.L",
@@ -152,12 +152,12 @@
      "entry_price": 9484.0,
      "shares": 43,
      "cost_eur": 4913.16,
-     "high_close": 10685.0,
-     "stop": 9082.25,
-     "last_price": 10615.0,
-     "last_day": "2026-12-18",
+     "high_close": 10690.0,
+     "stop": 9086.5,
+     "last_price": 10690.0,
+     "last_day": "2026-12-21",
      "currency": "GBP",
-     "last_value_eur": 5463.33
+     "last_value_eur": 5487.42
     },
     {
      "symbol": "EG",
@@ -173,7 +173,7 @@
      "last_price": 391.1700134277344,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4761.18
+     "last_value_eur": 4749.59
     },
     {
      "symbol": "RPRX",
@@ -189,7 +189,7 @@
      "last_price": 66.80999755859375,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5066.78
+     "last_value_eur": 5054.44
     },
     {
      "symbol": "STE",
@@ -205,7 +205,7 @@
      "last_price": 248.7100067138672,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4890.11
+     "last_value_eur": 4878.2
     },
     {
      "symbol": "VRTX",
@@ -221,7 +221,7 @@
      "last_price": 524.1400146484375,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4907.42
+     "last_value_eur": 4895.47
     },
     {
      "symbol": "WST",
@@ -237,7 +237,7 @@
      "last_price": 377.8299865722656,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4598.81
+     "last_value_eur": 4587.61
     },
     {
      "symbol": "ROP",
@@ -253,7 +253,7 @@
      "last_price": 450.67999267578125,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4641.59
+     "last_value_eur": 4630.29
     },
     {
      "symbol": "TRV",
@@ -269,7 +269,7 @@
      "last_price": 379.0799865722656,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4968.95
+     "last_value_eur": 4956.85
     },
     {
      "symbol": "ADP",
@@ -285,7 +285,7 @@
      "last_price": 307.760009765625,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5186.69
+     "last_value_eur": 5174.06
     },
     {
      "symbol": "TPR",
@@ -301,7 +301,7 @@
      "last_price": 123.13999938964844,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5072.91
+     "last_value_eur": 5060.56
     },
     {
      "symbol": "EXPD",
@@ -317,7 +317,7 @@
      "last_price": 199.27000427246094,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5037.46
+     "last_value_eur": 5025.19
     },
     {
      "symbol": "T",
@@ -333,7 +333,7 @@
      "last_price": 23.56999969482422,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5274.28
+     "last_value_eur": 5261.44
     },
     {
      "symbol": "KEYS",
@@ -349,7 +349,7 @@
      "last_price": 329.1300048828125,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4930.53
+     "last_value_eur": 4918.52
     }
    ],
    "pending": [],
@@ -653,7 +653,7 @@
     "JKHY": "2026-12-08",
     "EOG": "2026-12-16"
    },
-   "last_decision": "2026-12-21"
+   "last_decision": "2026-12-22"
   },
   "rank": {
    "label": "Brodel 3.0 beste 2 %",
@@ -675,7 +675,7 @@
      "last_price": 101.7300033569336,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5048.13
+     "last_value_eur": 5035.84
     },
     {
      "symbol": "FIX",
@@ -691,7 +691,7 @@
      "last_price": 1217.4100341796875,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5699.18
+     "last_value_eur": 5685.3
     },
     {
      "symbol": "EXEL",
@@ -707,7 +707,7 @@
      "last_price": 68.01000213623047,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5030.44
+     "last_value_eur": 5018.19
     },
     {
      "symbol": "4021.T",
@@ -720,10 +720,10 @@
      "cost_eur": 3825.13,
      "high_close": 7053.0,
      "stop": 5995.05,
-     "last_price": 6625.0,
-     "last_day": "2026-12-21",
+     "last_price": 6524.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
-     "last_value_eur": 3836.4
+     "last_value_eur": 3769.42
     },
     {
      "symbol": "MO",
@@ -739,7 +739,7 @@
      "last_price": 75.80000305175781,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5180.81
+     "last_value_eur": 5168.2
     },
     {
      "symbol": "SU.TO",
@@ -752,10 +752,10 @@
      "cost_eur": 4971.09,
      "high_close": 99.66000366210938,
      "stop": 84.711003,
-     "last_price": 95.72000122070312,
-     "last_day": "2026-12-21",
+     "last_price": 97.30999755859375,
+     "last_day": "2026-12-22",
      "currency": "CAD",
-     "last_value_eur": 5034.1
+     "last_value_eur": 5126.74
     },
     {
      "symbol": "9107.T",
@@ -768,10 +768,10 @@
      "cost_eur": 3374.14,
      "high_close": 3281.0,
      "stop": 2788.85,
-     "last_price": 3139.0,
-     "last_day": "2026-12-21",
+     "last_price": 3185.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
-     "last_value_eur": 3635.46
+     "last_value_eur": 3680.44
     },
     {
      "symbol": "CVE.TO",
@@ -784,10 +784,10 @@
      "cost_eur": 4999.25,
      "high_close": 41.4900016784668,
      "stop": 35.266501,
-     "last_price": 37.459999084472656,
-     "last_day": "2026-12-21",
+     "last_price": 37.93000030517578,
+     "last_day": "2026-12-22",
      "currency": "CAD",
-     "last_value_eur": 4718.5
+     "last_value_eur": 4786.12
     },
     {
      "symbol": "WST",
@@ -803,7 +803,7 @@
      "last_price": 377.8299865722656,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4598.81
+     "last_value_eur": 4587.61
     },
     {
      "symbol": "UTHR",
@@ -819,7 +819,7 @@
      "last_price": 561.0599975585938,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4727.78
+     "last_value_eur": 4716.27
     },
     {
      "symbol": "RPRX",
@@ -835,7 +835,7 @@
      "last_price": 66.80999755859375,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5004.23
+     "last_value_eur": 4992.04
     },
     {
      "symbol": "CF",
@@ -851,7 +851,7 @@
      "last_price": 110.9000015258789,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4672.51
+     "last_value_eur": 4661.13
     },
     {
      "symbol": "ASML.AS",
@@ -864,10 +864,10 @@
      "cost_eur": 3788.2,
      "high_close": 1322.5999755859375,
      "stop": 1124.209979,
-     "last_price": 1322.5999755859375,
-     "last_day": "2026-12-18",
+     "last_price": 1295.4000244140625,
+     "last_day": "2026-12-21",
      "currency": "EUR",
-     "last_value_eur": 3967.8
+     "last_value_eur": 3886.2
     },
     {
      "symbol": "HST",
@@ -883,7 +883,7 @@
      "last_price": 23.850000381469727,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4934.99
+     "last_value_eur": 4922.97
     },
     {
      "symbol": "URI",
@@ -899,7 +899,7 @@
      "last_price": 1107.239990234375,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5183.43
+     "last_value_eur": 5170.81
     },
     {
      "symbol": "ITH.L",
@@ -912,10 +912,10 @@
      "cost_eur": 4999.56,
      "high_close": 248.39999389648438,
      "stop": 211.139995,
-     "last_price": 235.60000610351562,
-     "last_day": "2026-12-18",
+     "last_price": 241.8000030517578,
+     "last_day": "2026-12-21",
      "currency": "GBP",
-     "last_value_eur": 5106.96
+     "last_value_eur": 5227.53
     },
     {
      "symbol": "BNZL.L",
@@ -928,10 +928,10 @@
      "cost_eur": 4978.72,
      "high_close": 3014.0,
      "stop": 2561.9,
-     "last_price": 2922.0,
-     "last_day": "2026-12-18",
+     "last_price": 2912.0,
+     "last_day": "2026-12-21",
      "currency": "GBP",
-     "last_value_eur": 4966.35
+     "last_value_eur": 4936.3
     },
     {
      "symbol": "ITRK.L",
@@ -944,10 +944,10 @@
      "cost_eur": 4964.82,
      "high_close": 5940.0,
      "stop": 5049.0,
-     "last_price": 5920.0,
-     "last_day": "2026-12-18",
+     "last_price": 5935.0,
+     "last_day": "2026-12-21",
      "currency": "GBP",
-     "last_value_eur": 4960.08
+     "last_value_eur": 4959.53
     },
     {
      "symbol": "8035.T",
@@ -960,10 +960,10 @@
      "cost_eur": 4374.4,
      "high_close": 8606.0,
      "stop": 7315.1,
-     "last_price": 8545.0,
-     "last_day": "2026-12-21",
+     "last_price": 8270.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
-     "last_value_eur": 4948.23
+     "last_value_eur": 4778.22
     },
     {
      "symbol": "TSM",
@@ -979,7 +979,7 @@
      "last_price": 358.0400085449219,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5028.39
+     "last_value_eur": 5016.14
     }
    ],
    "pending": [],
@@ -1475,7 +1475,7 @@
     "APA": "2026-12-11",
     "3099.T": "2026-12-17"
    },
-   "last_decision": "2026-12-21"
+   "last_decision": "2026-12-22"
   },
   "rank_regime": {
    "label": "Rang-Score mit Kaufpause",
@@ -1496,7 +1496,7 @@
      "last_price": 68.01000213623047,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4966.76
+     "last_value_eur": 4954.66
     },
     {
      "symbol": "HALO",
@@ -1512,7 +1512,7 @@
      "last_price": 101.7300033569336,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5143.38
+     "last_value_eur": 5130.85
     },
     {
      "symbol": "SU.TO",
@@ -1525,10 +1525,10 @@
      "cost_eur": 4993.73,
      "high_close": 99.66000366210938,
      "stop": 84.711003,
-     "last_price": 95.72000122070312,
-     "last_day": "2026-12-21",
+     "last_price": 97.30999755859375,
+     "last_day": "2026-12-22",
      "currency": "CAD",
-     "last_value_eur": 4909.8
+     "last_value_eur": 5000.16
     },
     {
      "symbol": "4021.T",
@@ -1541,10 +1541,10 @@
      "cost_eur": 3925.89,
      "high_close": 6933.0,
      "stop": 5893.05,
-     "last_price": 6625.0,
-     "last_day": "2026-12-21",
+     "last_price": 6524.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
-     "last_value_eur": 3836.4
+     "last_value_eur": 3769.42
     },
     {
      "symbol": "MO",
@@ -1560,7 +1560,7 @@
      "last_price": 75.80000305175781,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4896.93
+     "last_value_eur": 4885.01
     },
     {
      "symbol": "RPRX",
@@ -1576,7 +1576,7 @@
      "last_price": 66.80999755859375,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4879.12
+     "last_value_eur": 4867.24
     },
     {
      "symbol": "WST",
@@ -1592,7 +1592,7 @@
      "last_price": 377.8299865722656,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4598.81
+     "last_value_eur": 4587.61
     },
     {
      "symbol": "CVE.TO",
@@ -1605,10 +1605,10 @@
      "cost_eur": 4995.94,
      "high_close": 40.91999816894531,
      "stop": 34.781998,
-     "last_price": 37.459999084472656,
-     "last_day": "2026-12-21",
+     "last_price": 37.93000030517578,
+     "last_day": "2026-12-22",
      "currency": "CAD",
-     "last_value_eur": 4669.85
+     "last_value_eur": 4736.78
     },
     {
      "symbol": "FIX",
@@ -1624,7 +1624,7 @@
      "last_price": 1217.4100341796875,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5699.18
+     "last_value_eur": 5685.3
     },
     {
      "symbol": "CF",
@@ -1640,7 +1640,7 @@
      "last_price": 110.9000015258789,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4672.51
+     "last_value_eur": 4661.13
     },
     {
      "symbol": "ASML.AS",
@@ -1653,10 +1653,10 @@
      "cost_eur": 3889.0,
      "high_close": 1322.5999755859375,
      "stop": 1124.209979,
-     "last_price": 1322.5999755859375,
-     "last_day": "2026-12-18",
+     "last_price": 1295.4000244140625,
+     "last_day": "2026-12-21",
      "currency": "EUR",
-     "last_value_eur": 3967.8
+     "last_value_eur": 3886.2
     },
     {
      "symbol": "HST",
@@ -1672,7 +1672,7 @@
      "last_price": 23.850000381469727,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4778.68
+     "last_value_eur": 4767.04
     },
     {
      "symbol": "ILMN",
@@ -1688,7 +1688,7 @@
      "last_price": 237.82000732421875,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 6011.99
+     "last_value_eur": 5997.34
     },
     {
      "symbol": "ITH.L",
@@ -1701,10 +1701,10 @@
      "cost_eur": 4998.71,
      "high_close": 248.39999389648438,
      "stop": 211.139995,
-     "last_price": 235.60000610351562,
-     "last_day": "2026-12-18",
+     "last_price": 241.8000030517578,
+     "last_day": "2026-12-21",
      "currency": "GBP",
-     "last_value_eur": 4884.19
+     "last_value_eur": 4999.49
     },
     {
      "symbol": "ASML",
@@ -1720,7 +1720,7 @@
      "last_price": 1408.56005859375,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 3956.42
+     "last_value_eur": 3946.79
     },
     {
      "symbol": "CCC.L",
@@ -1731,12 +1731,12 @@
      "entry_price": 4510.0,
      "shares": 92,
      "cost_eur": 4977.96,
-     "high_close": 4970.0,
-     "stop": 4224.5,
-     "last_price": 4970.0,
-     "last_day": "2026-12-18",
+     "high_close": 5025.0,
+     "stop": 4271.25,
+     "last_price": 5025.0,
+     "last_day": "2026-12-21",
      "currency": "GBP",
-     "last_value_eur": 5472.85
+     "last_value_eur": 5518.81
     },
     {
      "symbol": "URI",
@@ -1752,7 +1752,7 @@
      "last_price": 1107.239990234375,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5183.43
+     "last_value_eur": 5170.81
     },
     {
      "symbol": "8035.T",
@@ -1765,10 +1765,10 @@
      "cost_eur": 4374.4,
      "high_close": 8606.0,
      "stop": 7315.1,
-     "last_price": 8545.0,
-     "last_day": "2026-12-21",
+     "last_price": 8270.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
-     "last_value_eur": 4948.23
+     "last_value_eur": 4778.22
     },
     {
      "symbol": "7832.T",
@@ -1779,12 +1779,12 @@
      "entry_price": 6987.0,
      "shares": 100,
      "cost_eur": 4049.7,
-     "high_close": 7275.0,
-     "stop": 6183.75,
-     "last_price": 7275.0,
-     "last_day": "2026-12-21",
+     "high_close": 7338.0,
+     "stop": 6237.3,
+     "last_price": 7338.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
-     "last_value_eur": 4212.8
+     "last_value_eur": 4239.73
     }
    ],
    "pending": [
@@ -2236,7 +2236,7 @@
    "use_stop": true,
    "rule": "rank",
    "regime_filter": true,
-   "last_decision": "2026-12-21",
+   "last_decision": "2026-12-22",
    "paused_days": 1
   },
   "rank_exit": {
@@ -2259,8 +2259,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 87.2,
-     "last_value_eur": 4966.76
+     "last_score": 87.1,
+     "last_value_eur": 4954.66
     },
     {
      "symbol": "HALO",
@@ -2277,8 +2277,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 73.9,
-     "last_value_eur": 5143.38
+     "last_score": 73.7,
+     "last_value_eur": 5130.85
     },
     {
      "symbol": "SU.TO",
@@ -2291,12 +2291,12 @@
      "cost_eur": 4993.73,
      "high_close": 99.66000366210938,
      "stop": 84.711003,
-     "last_price": 95.72000122070312,
-     "last_day": "2026-12-21",
+     "last_price": 97.30999755859375,
+     "last_day": "2026-12-22",
      "currency": "CAD",
      "weak_days": 0,
-     "last_score": 73.5,
-     "last_value_eur": 4909.8
+     "last_score": 73.4,
+     "last_value_eur": 5000.16
     },
     {
      "symbol": "4021.T",
@@ -2309,12 +2309,12 @@
      "cost_eur": 3925.89,
      "high_close": 6933.0,
      "stop": 5893.05,
-     "last_price": 6625.0,
-     "last_day": "2026-12-21",
+     "last_price": 6524.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
      "weak_days": 0,
-     "last_score": 63.8,
-     "last_value_eur": 3836.4
+     "last_score": 63.5,
+     "last_value_eur": 3769.42
     },
     {
      "symbol": "MO",
@@ -2331,8 +2331,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 78.1,
-     "last_value_eur": 4896.93
+     "last_score": 78.0,
+     "last_value_eur": 4885.01
     },
     {
      "symbol": "RPRX",
@@ -2350,7 +2350,7 @@
      "currency": "USD",
      "weak_days": 0,
      "last_score": 76.4,
-     "last_value_eur": 4879.12
+     "last_value_eur": 4867.24
     },
     {
      "symbol": "WST",
@@ -2367,8 +2367,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 80.7,
-     "last_value_eur": 4598.81
+     "last_score": 80.5,
+     "last_value_eur": 4587.61
     },
     {
      "symbol": "CVE.TO",
@@ -2381,12 +2381,12 @@
      "cost_eur": 4995.94,
      "high_close": 40.91999816894531,
      "stop": 34.781998,
-     "last_price": 37.459999084472656,
-     "last_day": "2026-12-21",
+     "last_price": 37.93000030517578,
+     "last_day": "2026-12-22",
      "currency": "CAD",
      "weak_days": 0,
-     "last_score": 84.6,
-     "last_value_eur": 4669.85
+     "last_score": 84.5,
+     "last_value_eur": 4736.78
     },
     {
      "symbol": "FIX",
@@ -2403,8 +2403,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 73.9,
-     "last_value_eur": 5699.18
+     "last_score": 73.7,
+     "last_value_eur": 5685.3
     },
     {
      "symbol": "CF",
@@ -2421,8 +2421,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 74.9,
-     "last_value_eur": 4672.51
+     "last_score": 75.1,
+     "last_value_eur": 4661.13
     },
     {
      "symbol": "ASML.AS",
@@ -2435,12 +2435,12 @@
      "cost_eur": 3889.0,
      "high_close": 1322.5999755859375,
      "stop": 1124.209979,
-     "last_price": 1322.5999755859375,
-     "last_day": "2026-12-18",
+     "last_price": 1295.4000244140625,
+     "last_day": "2026-12-21",
      "currency": "EUR",
      "weak_days": 0,
-     "last_score": 74.8,
-     "last_value_eur": 3967.8
+     "last_score": 74.2,
+     "last_value_eur": 3886.2
     },
     {
      "symbol": "HST",
@@ -2457,8 +2457,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 75.5,
-     "last_value_eur": 4778.68
+     "last_score": 75.6,
+     "last_value_eur": 4767.04
     },
     {
      "symbol": "ILMN",
@@ -2475,8 +2475,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 73.6,
-     "last_value_eur": 6011.99
+     "last_score": 73.7,
+     "last_value_eur": 5997.34
     },
     {
      "symbol": "ITH.L",
@@ -2489,12 +2489,12 @@
      "cost_eur": 4998.71,
      "high_close": 248.39999389648438,
      "stop": 211.139995,
-     "last_price": 235.60000610351562,
-     "last_day": "2026-12-18",
+     "last_price": 241.8000030517578,
+     "last_day": "2026-12-21",
      "currency": "GBP",
      "weak_days": 0,
-     "last_score": 67.9,
-     "last_value_eur": 4884.19
+     "last_score": 67.8,
+     "last_value_eur": 4999.49
     },
     {
      "symbol": "ASML",
@@ -2511,8 +2511,8 @@
      "last_day": "2026-12-21",
      "currency": "USD",
      "weak_days": 0,
-     "last_score": 70.9,
-     "last_value_eur": 3956.42
+     "last_score": 71.0,
+     "last_value_eur": 3946.79
     },
     {
      "symbol": "CCC.L",
@@ -2523,14 +2523,14 @@
      "entry_price": 4510.0,
      "shares": 92,
      "cost_eur": 4977.96,
-     "high_close": 4970.0,
-     "stop": 4224.5,
-     "last_price": 4970.0,
-     "last_day": "2026-12-18",
+     "high_close": 5025.0,
+     "stop": 4271.25,
+     "last_price": 5025.0,
+     "last_day": "2026-12-21",
      "currency": "GBP",
      "weak_days": 0,
-     "last_score": 76.0,
-     "last_value_eur": 5472.85
+     "last_score": 75.6,
+     "last_value_eur": 5518.81
     },
     {
      "symbol": "URI",
@@ -2548,7 +2548,7 @@
      "currency": "USD",
      "weak_days": 0,
      "last_score": 76.9,
-     "last_value_eur": 5183.43
+     "last_value_eur": 5170.81
     },
     {
      "symbol": "8035.T",
@@ -2561,12 +2561,12 @@
      "cost_eur": 4374.4,
      "high_close": 8606.0,
      "stop": 7315.1,
-     "last_price": 8545.0,
-     "last_day": "2026-12-21",
+     "last_price": 8270.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
      "weak_days": 0,
-     "last_score": 87.9,
-     "last_value_eur": 4948.23
+     "last_score": 89.5,
+     "last_value_eur": 4778.22
     },
     {
      "symbol": "7832.T",
@@ -2577,14 +2577,14 @@
      "entry_price": 6987.0,
      "shares": 100,
      "cost_eur": 4049.7,
-     "high_close": 7275.0,
-     "stop": 6183.75,
-     "last_price": 7275.0,
-     "last_day": "2026-12-21",
+     "high_close": 7338.0,
+     "stop": 6237.3,
+     "last_price": 7338.0,
+     "last_day": "2026-12-22",
      "currency": "JPY",
      "weak_days": 0,
-     "last_score": 79.1,
-     "last_value_eur": 4212.8
+     "last_score": 78.8,
+     "last_value_eur": 4239.73
     }
    ],
    "pending": [
@@ -3036,7 +3036,7 @@
    "use_stop": true,
    "rule": "rank",
    "score_exit": true,
-   "last_decision": "2026-12-21"
+   "last_decision": "2026-12-22"
   },
   "points_monthly": {
    "label": "Punkte-Score monatlich neu",
@@ -3057,7 +3057,7 @@
      "last_price": 123.13999938964844,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4727.03
+     "last_value_eur": 4715.52
     },
     {
      "symbol": "CPAY",
@@ -3073,7 +3073,7 @@
      "last_price": 458.6300048828125,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5152.87
+     "last_value_eur": 5140.33
     },
     {
      "symbol": "TRV",
@@ -3089,7 +3089,7 @@
      "last_price": 379.0799865722656,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4614.03
+     "last_value_eur": 4602.79
     },
     {
      "symbol": "TSM",
@@ -3105,7 +3105,7 @@
      "last_price": 358.0400085449219,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5028.39
+     "last_value_eur": 5016.14
     },
     {
      "symbol": "APA",
@@ -3121,7 +3121,7 @@
      "last_price": 40.81999969482422,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4509.84
+     "last_value_eur": 4498.85
     },
     {
      "symbol": "HAS",
@@ -3134,10 +3134,10 @@
      "cost_eur": 4969.27,
      "high_close": 120.19999694824219,
      "stop": 94.5625,
-     "last_price": 112.37000274658203,
-     "last_day": "2026-12-18",
+     "last_price": 105.06999969482422,
+     "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5155.28
+     "last_value_eur": 4808.63
     },
     {
      "symbol": "EG",
@@ -3153,7 +3153,7 @@
      "last_price": 391.1700134277344,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4394.94
+     "last_value_eur": 4384.23
     },
     {
      "symbol": "MCK",
@@ -3169,7 +3169,7 @@
      "last_price": 1059.0400390625,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4957.79
+     "last_value_eur": 4945.72
     },
     {
      "symbol": "COP",
@@ -3185,7 +3185,7 @@
      "last_price": 132.3699951171875,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4957.42
+     "last_value_eur": 4945.34
     },
     {
      "symbol": "CDW",
@@ -3201,7 +3201,7 @@
      "last_price": 183.92999267578125,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5510.72
+     "last_value_eur": 5497.3
     },
     {
      "symbol": "HWM",
@@ -3217,7 +3217,7 @@
      "last_price": 246.50999450683594,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5539.26
+     "last_value_eur": 5525.77
     },
     {
      "symbol": "MRVL",
@@ -3233,7 +3233,7 @@
      "last_price": 174.89999389648438,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5731.44
+     "last_value_eur": 5717.48
     },
     {
      "symbol": "TEL",
@@ -3249,7 +3249,7 @@
      "last_price": 217.94000244140625,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5305.37
+     "last_value_eur": 5292.46
     },
     {
      "symbol": "EOG",
@@ -3265,7 +3265,7 @@
      "last_price": 143.57000732421875,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4839.18
+     "last_value_eur": 4827.4
     },
     {
      "symbol": "TGT",
@@ -3281,7 +3281,7 @@
      "last_price": 159.19000244140625,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 4769.49
+     "last_value_eur": 4757.87
     },
     {
      "symbol": "MU",
@@ -3297,7 +3297,7 @@
      "last_price": 800.0,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5243.17
+     "last_value_eur": 5230.4
     },
     {
      "symbol": "ACLS",
@@ -3313,7 +3313,7 @@
      "last_price": 105.1500015258789,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5119.39
+     "last_value_eur": 5106.93
     },
     {
      "symbol": "IRWD",
@@ -3329,7 +3329,7 @@
      "last_price": 6.5,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 5629.38
+     "last_value_eur": 5615.68
     },
     {
      "symbol": "JBL",
@@ -3345,7 +3345,7 @@
      "last_price": 311.4599914550781,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 6123.89
+     "last_value_eur": 6108.98
     },
     {
      "symbol": "KEYS",
@@ -3361,7 +3361,7 @@
      "last_price": 329.1300048828125,
      "last_day": "2026-12-21",
      "currency": "USD",
-     "last_value_eur": 6779.47
+     "last_value_eur": 6762.96
     }
    ],
    "pending": [],
@@ -4142,7 +4142,7 @@
     }
    ],
    "rebalance_month": "2026-12",
-   "last_decision": "2026-12-21"
+   "last_decision": "2026-12-22"
   }
  },
  "etf": {
@@ -4391,10 +4391,19 @@
    "rank_regime": 97737.61,
    "rank_exit": 97737.61,
    "points_monthly": 104322.63
+  },
+  {
+   "day": "2026-12-22",
+   "etf": 100915.66,
+   "bot": 99769.29,
+   "rank": 97936.91,
+   "rank_regime": 97631.07,
+   "rank_exit": 97631.07,
+   "points_monthly": 103735.06
   }
  ],
  "coverage": {
-  "day": "2026-12-21",
+  "day": "2026-12-22",
   "fresh": 0.991,
   "scored": 0.979
  },
