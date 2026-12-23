@@ -1,46 +1,4 @@
 {
- "2026DD1134558": {
-  "date": "2026-08-24",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-20",
-    "instrument": "parts de fonds d'epargne salariale",
-    "nature": "acquisition",
-    "options": false,
-    "price": 77.5618,
-    "volume": 1495.7745
-   }
-  ]
- },
- "2026DD1134566": {
-  "date": "2026-08-24",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-20",
-    "instrument": "parts de fonds d'epargne salariale",
-    "nature": "acquisition",
-    "options": false,
-    "price": 77.5618,
-    "volume": 840.1212
-   }
-  ]
- },
- "2026DD1134576": {
-  "date": "2026-08-24",
-  "transactions": [
-   {
-    "currency": "euro",
-    "date": "2026-08-20",
-    "instrument": "parts de fonds d'epargne salariale",
-    "nature": "acquisition",
-    "options": false,
-    "price": 77.5618,
-    "volume": 1422.3091
-   }
-  ]
- },
  "2026DD1134610": {
   "date": "2026-08-25",
   "transactions": [
@@ -3894,6 +3852,230 @@
     "options": false,
     "price": 94.5529,
     "volume": 2144.0
+   }
+  ]
+ },
+ "2026DD1167447": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-16",
+    "instrument": "parts dun fcpe du groupe axa investi en actions axa",
+    "nature": "remboursement",
+    "options": false,
+    "price": 46.27,
+    "volume": 6442.2815
+   }
+  ]
+ },
+ "2026DD1167455": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-17",
+    "instrument": "option d'achat",
+    "nature": "exercice",
+    "options": true,
+    "price": 23.92,
+    "volume": 11837.0
+   }
+  ]
+ },
+ "2026DD1167456": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-16",
+    "instrument": "parts dun fcpe du groupe axa investi en actions axa",
+    "nature": "remboursement",
+    "options": false,
+    "price": 46.31,
+    "volume": 10029.2441
+   }
+  ]
+ },
+ "2026DD1167457": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-17",
+    "instrument": "option d'achat",
+    "nature": "exercice",
+    "options": true,
+    "price": 21.6,
+    "volume": 19329.0
+   }
+  ]
+ },
+ "2026DD1167585": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-21",
+    "instrument": "action",
+    "nature": "donations en ligne directe (enfants) d'actions",
+    "options": false,
+    "price": 0.0,
+    "volume": 11817.0
+   }
+  ]
+ },
+ "2026DD1167591": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2021-12-21",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 96.97,
+    "volume": 2230.0
+   }
+  ]
+ },
+ "2026DD1167596": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 9593.0
+   }
+  ]
+ },
+ "2026DD1167602": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 165.0
+   }
+  ]
+ },
+ "2026DD1167615": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 227.0
+   }
+  ]
+ },
+ "2026DD1167618": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 551.0
+   }
+  ]
+ },
+ "2026DD1167627": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 66.0
+   }
+  ]
+ },
+ "2026DD1167637": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 18.0
+   }
+  ]
+ },
+ "2026DD1167652": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 15.0
+   }
+  ]
+ },
+ "2026DD1167660": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 560.0
+   }
+  ]
+ },
+ "2026DD1167663": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 83.0
+   }
+  ]
+ },
+ "2026DD1167668": {
+  "date": "2026-12-22",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-18",
+    "instrument": "action",
+    "nature": "souscription",
+    "options": false,
+    "price": 0.0,
+    "volume": 23.0
    }
   ]
  }
