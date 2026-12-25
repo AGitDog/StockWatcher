@@ -1,58 +1,4 @@
 {
- "202608250D861DED-73F4-46D6-801B-8341F92840F5": {
-  "date": "2026-08-25",
-  "issuer": "Euronext N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 165.6,
-    "unit": "EUR",
-    "volume": 193.0
-   },
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 165.8,
-    "unit": "EUR",
-    "volume": 200.0
-   }
-  ]
- },
- "202608262A90FB3E-185D-4D19-BDC8-0C6B331377CC": {
-  "date": "2026-08-26",
-  "issuer": "Euronext N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 164.7,
-    "unit": "EUR",
-    "volume": 500.0
-   }
-  ]
- },
- "2026082683A5941E-5D7C-4EDD-9A97-6A1CF43D2A52": {
-  "date": "2026-08-26",
-  "issuer": "argenx SE",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 894.79,
-    "unit": "EUR",
-    "volume": 501.0
-   }
-  ]
- },
  "202608272A90FB3E-185D-4D19-BDC8-0C6B331377CC": {
   "date": "2026-08-27",
   "issuer": "Euronext N.V.",
@@ -1856,6 +1802,159 @@
     "price": 370.35,
     "unit": "EUR",
     "volume": 173.0
+   }
+  ]
+ },
+ "202612233CA117F4-9D2E-4EC5-A218-0562ABA48E52": {
+  "date": "2026-12-23",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 472.0
+   },
+   {
+    "instrument": "unvested restricted stock units",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 900.0
+   }
+  ]
+ },
+ "20261223476EF2EF-7207-4656-B4FA-40D65FD7C36C": {
+  "date": "2026-12-23",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 101.0
+   },
+   {
+    "instrument": "unvested restricted stock units",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 250.0
+   }
+  ]
+ },
+ "202612235EA2AE6B-7F1F-4CC6-9F0E-60C98A4AED46": {
+  "date": "2026-12-23",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 202.0
+   },
+   {
+    "instrument": "unvested restricted stock units",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 500.0
+   }
+  ]
+ },
+ "202612237C23792F-D358-4E39-B150-EDB27730ABA5": {
+  "date": "2026-12-23",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 363.0
+   },
+   {
+    "instrument": "unvested restricted stock units",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 900.0
+   }
+  ]
+ },
+ "20261223DAD9781C-DB9B-4AA1-BAAB-FF3C53C43500": {
+  "date": "2026-12-23",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 352.0
+   },
+   {
+    "instrument": "unvested restricted stock units",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 900.0
+   }
+  ]
+ },
+ "20261224F6183F46-2DF8-40F9-95F0-05AF0A4A9AD7": {
+  "date": "2026-12-24",
+  "issuer": "Euronext N.V.",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 180.0,
+    "unit": "EUR",
+    "volume": 674.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 180.2,
+    "unit": "EUR",
+    "volume": 382.0
+   },
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "verkoop",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 180.3,
+    "unit": "EUR",
+    "volume": 228.0
    }
   ]
  }
