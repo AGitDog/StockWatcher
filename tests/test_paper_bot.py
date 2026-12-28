@@ -597,3 +597,73 @@ def test_monthly_status_line_names_the_next_change():
     pf["positions"] = [{"symbol": "S19.DE", "exit_day": "2026-12-01"}]
     line = app.depot_status_line(state, "points_monthly", bot.DEFAULT_CONFIG)
     assert "Dezember 2026" in line and "Januar 2027" in line and "S19.DE" in line
+
+
+# ── stock splits ────────────────────────────────────────────────────────────
+
+def _held(**extra):
+    return {"symbol": "AAA", "name": "AAA", "entry_day": "2026-11-16", "entry_price": 800.0, "shares": 6, "cost_eur": 4400.0,
+            "high_close": 880.0, "stop": 748.0, "last_price": 880.0, "last_day": "2026-11-19", "currency": "USD", **extra}
+
+
+def _split_bars(rows, day="2026-11-20", ratio=8.0):
+    frame = _bars(rows)
+    frame["Stock Splits"] = [ratio if str(stamp.date()) == day else 0.0 for stamp in frame.index]
+    return frame
+
+
+@pytest.mark.parametrize("old_close", [110.0, 880.0])  # Yahoo restated the earlier prices, or not yet
+def test_split_is_no_crash(old_close):
+    position = _held()
+    frame = _split_bars([("2026-11-19", old_close, old_close, old_close), ("2026-11-20", 111, 109, 112)])
+    assert bot.apply_splits(position, frame) == 8
+    assert (position["shares"], position["entry_price"], position["stop"], position["last_price"]) == (48, 100.0, 93.5, 110.0)
+    assert bot.apply_splits(position, frame) == 1 and position["shares"] == 48  # once only
+    pf = {"use_stop": True, "cash": 0.0, "trades": [], "cooldown": {}}
+    assert bot.process_position(pf, position, bot._bars_after(frame, date(2026, 11, 19), date(2026, 11, 20)), {}, bot.DEFAULT_CONFIG)
+    assert position["high_close"] == 112
+
+
+def test_split_listed_without_a_price_change_is_ignored():
+    position = _held()
+    frame = _split_bars([("2026-11-19", 880, 880, 880), ("2026-11-20", 882, 870, 885)])
+    assert bot.apply_splits(position, frame) == 1 and position["shares"] == 6
+
+
+def test_split_waits_for_the_first_price_after_it():
+    position = _held()
+    frame = _split_bars([("2026-11-19", 880, 880, 880), ("2026-11-20", 110, 110, 110)])
+    frame.loc["2026-11-20", ["Open", "Low", "Close"]] = float("nan")
+    assert bot.apply_splits(position, frame) == 1
+    frame.loc["2026-11-20", ["Open", "Low", "Close"]] = 110.0
+    assert bot.apply_splits(position, frame) == 8
+
+
+def test_new_position_is_not_split_twice():
+    state = _state()
+    bot.step(state, _snapshot("2026-11-18", [_item("AAPL", 80)]), {}, {}, _at("2026-11-18"))
+    fx = {"EURUSD=X": _bars([("2026-11-18", 1, 1, 1), ("2026-11-19", 1, 1, 1), ("2026-11-20", 1, 1, 1)])}
+    bars = {"AAPL": _split_bars([("2026-11-19", 100, 99, 100), ("2026-11-20", 101, 99, 102)])}
+    for _ in range(2):
+        bot.step(state, None, bars, fx, _at("2026-11-20", 23))
+    assert state["portfolios"]["bot"]["positions"][0]["shares"] == 49
+
+
+# ── takeover offers ─────────────────────────────────────────────────────────
+
+def test_takeover_targets_are_not_bought_by_any_rule():
+    snapshot = _snapshot("2026-11-18", [_item("PIN", 90, price_pinned=True, brodel_score_v3=95.0), _item("AAA", 80, brodel_score_v3=90.0)])
+    cfg = {**bot.DEFAULT_CONFIG, "top_share": 1.0}
+    assert [c["symbol"] for c in bot.buy_candidates(snapshot, 60)] == ["AAA"]
+    assert [c["symbol"] for c in bot.rank_candidates(snapshot, cfg, date(2026, 11, 18))] == ["AAA"]
+    assert [c["symbol"] for c in bot.monthly_targets(snapshot, cfg)] == ["AAA"]
+
+
+def test_held_takeover_target_is_sold_at_the_next_open():
+    pf = {"use_stop": True, "cash": 0.0, "trades": [], "cooldown": {}, "positions": [_held()]}
+    snapshot = _snapshot("2026-11-19", [_item("AAA", 80, price_pinned=True)])
+    assert bot.mark_takeovers(pf, bot.pinned_symbols(snapshot), date(2026, 11, 19)) == ["AAA"]
+    fx = {"EURUSD=X": _bars([("2026-11-20", 1, 1, 1)])}
+    bars = bot._bars_after(_bars([("2026-11-20", 881, 879, 880)]), date(2026, 11, 19), date(2026, 11, 20))
+    assert not bot.process_position(pf, pf["positions"][0], bars, fx, bot.DEFAULT_CONFIG)
+    assert "Übernahmeangebot" in pf["trades"][0]["reason"] and pf["trades"][0]["price"] == 881

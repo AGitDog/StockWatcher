@@ -1088,6 +1088,43 @@ def fcf_to_debt(free_cashflow: float | None, total_debt: float | None) -> float 
     return free_cashflow / max(total_debt, 1.0)  # no debt: the cashflow itself, ranks at the top
 
 
+def free_cashflow_in_market_currency(info: dict[str, Any]) -> float | None:
+    """Free cashflow in the currency of the market cap.
+
+    Yahoo reports it in the currency of the financial statements (TSM: TWD) and the market cap in the
+    main quote currency (USD, for London GBP). None without an exchange rate: no value beats a wrong one.
+    """
+    free_cashflow = _safe_float(info.get("freeCashflow"))
+    reported, quoted = info.get("financialCurrency"), info.get("currency")
+    if free_cashflow is None or not reported or not quoted:
+        return free_cashflow
+    reported, quoted = quote_currency_units(reported)[0], quote_currency_units(quoted)[0]
+    if reported == quoted:
+        return free_cashflow
+    import insider_sources
+
+    reported_rate, quoted_rate = insider_sources.usd_per_unit(reported), insider_sources.usd_per_unit(quoted)
+    return free_cashflow * reported_rate / quoted_rate if reported_rate and quoted_rate else None
+
+
+PINNED_PRICE_DAYS = 30
+PINNED_PRICE_RANGE = 0.025  # 25.12.2026: six stocks of the watchlist were below 1.9 %, the next one at 3.0 %
+
+
+def is_price_pinned(history: pd.DataFrame | None) -> bool:
+    """True when 30 trading days moved less than 2.5 % from low to high close.
+
+    A normal stock never trades that quietly. The price sticks to a cash takeover offer: hardly any
+    gain left, a large loss if the deal fails.
+    """
+    if history is None or history.empty or "Close" not in history:
+        return False
+    close = pd.to_numeric(history["Close"], errors="coerce").dropna().iloc[-PINNED_PRICE_DAYS:]
+    if len(close) < PINNED_PRICE_DAYS or close.nunique() < 5 or close.min() <= 0:
+        return False  # a flat line is missing trading or stale data, not an offer
+    return bool(close.max() / close.min() - 1 < PINNED_PRICE_RANGE)
+
+
 def collect_v3_factors(
     symbol: str,
     info: dict[str, Any],
@@ -1102,6 +1139,7 @@ def collect_v3_factors(
         return None
     up, down = eps_signal.get("up") or 0, eps_signal.get("down") or 0
     free_cashflow = _safe_float(info.get("freeCashflow"))
+    market_cashflow = free_cashflow_in_market_currency(info)
     market_cap = _safe_float(info.get("marketCap"))
     from brodel_v3 import eps_up_ratio
     import finnhub_cache
@@ -1125,7 +1163,7 @@ def collect_v3_factors(
         "return_on_assets": _safe_float(info.get("returnOnAssets")),
         "fcf_to_debt": fcf_to_debt(free_cashflow, _safe_float(info.get("totalDebt"))),
         "forward_pe": _safe_float(info.get("forwardPE")),
-        "fcf_yield": free_cashflow / market_cap if free_cashflow is not None and market_cap else None,
+        "fcf_yield": market_cashflow / market_cap if market_cashflow is not None and market_cap else None,
         "momentum_12_1": momentum_12_1(history),
         "eps_up": up,
         "eps_down": down,
@@ -1197,6 +1235,10 @@ def build_symbol_signal_monitor(symbol_or_name: str, symbol_mappings: dict[str, 
     signal_items = [component["summary"] for component in signal_components if component["summary"]]
     if buyback_signal.get("summary"):
         signal_items.append(buyback_signal["summary"])
+    price_pinned = quote_type != "etf" and is_price_pinned(history)
+    if price_pinned:
+        signal_items.append("Achtung: Kurs seit 30 Handelstagen fast unverändert, vermutlich ein Übernahmeangebot. "
+                            "Kaum Gewinn möglich, der Paper-Bot kauft nicht.")
 
     return {
         "symbol": symbol,
@@ -1213,6 +1255,7 @@ def build_symbol_signal_monitor(symbol_or_name: str, symbol_mappings: dict[str, 
         "signal_breakdown_v2": v2_breakdown,
         "factors_v3": collect_v3_factors(symbol, info, history, eps_revision_signal, buyback_signal, insider_signal, quote_type == "etf"),
         "next_earnings": event_signal.get("next_earnings"),
+        "price_pinned": price_pinned,  # probable takeover offer: the paper bot does not buy and sells
         "last_close": _get_current_price(info, history),  # the paper bot checks Tokyo lot costs with it
     }
 
@@ -2195,7 +2238,7 @@ def _summarize_fundamentals(ticker: yf.Ticker, info: dict[str, Any]) -> dict[str
     forward_pe = _safe_float(info.get("forwardPE"))
     peg_ratio = _safe_float(info.get("pegRatio"))
     debt_equity = _safe_float(info.get("debtToEquity"))
-    fcf = _safe_float(info.get("freeCashflow"))
+    fcf = free_cashflow_in_market_currency(info)
     mcap = _safe_float(info.get("marketCap"))
     profit_margin = _safe_float(info.get("profitMargins"))
 

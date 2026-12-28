@@ -235,3 +235,29 @@ def test_quality_ignores_book_equity_and_ranks_old_days_with_their_old_figures()
             "share_change": 0.0}} for i in range(1, 11)]
     by_symbol = {i["symbol"]: i["signal_breakdown_v3"]["Qualitaet"] for i in compute_brodel_v3(old)}
     assert by_symbol["O10"] == 25.0 and by_symbol["O1"] < by_symbol["O5"]
+
+
+def test_free_cashflow_is_converted_to_the_currency_of_the_market_cap(monkeypatch):
+    import insider_sources
+    import stock_agent
+
+    rates = {"TWD": 0.03, "USD": 1.0, "GBP": 1.25}
+    monkeypatch.setattr(insider_sources, "usd_per_unit", rates.get)
+    convert = stock_agent.free_cashflow_in_market_currency
+    assert convert({"freeCashflow": 1000.0, "currency": "USD", "financialCurrency": "TWD"}) == pytest.approx(30.0)
+    assert convert({"freeCashflow": 1000.0, "currency": "GBp", "financialCurrency": "USD"}) == pytest.approx(800.0)
+    assert convert({"freeCashflow": 1000.0, "currency": "GBp", "financialCurrency": "GBP"}) == 1000.0
+    assert convert({"freeCashflow": 1000.0, "currency": "USD", "financialCurrency": "XXX"}) is None  # no rate
+    assert convert({"freeCashflow": 1000.0}) == 1000.0
+
+
+def test_pinned_price_marks_a_takeover_not_a_quiet_stock():
+    import pandas as pd
+
+    from stock_agent import is_price_pinned
+
+    offer = [3000.0] * 100 + [5900.0 + i % 7 for i in range(30)]
+    assert is_price_pinned(pd.DataFrame({"Close": offer}))
+    assert not is_price_pinned(pd.DataFrame({"Close": [100 + i % 4 for i in range(130)]}))  # 3 % range
+    assert not is_price_pinned(pd.DataFrame({"Close": [50.0] * 130}))  # stale data
+    assert not is_price_pinned(pd.DataFrame({"Close": offer[-20:]})) and not is_price_pinned(None)

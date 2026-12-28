@@ -26,6 +26,11 @@ holds the 20 stocks with the highest Punkte-Score. Stocks that dropped out are s
 open, the new ones are bought from the following run on with the freed cash, split evenly over the
 free places (so the depot stays fully invested like the ETF). No stop-loss.
 
+Since 28.12.2026, all depots:
+- A stock whose price sticks to a takeover offer (``price_pinned`` in the snapshot) is not bought;
+  a held one is sold at the next open. The gain is capped, and after the delisting it could not be sold.
+- Stock splits change shares, stop and prices of a held position, so a split is not taken for a crash.
+
 Benchmark: a MSCI World ETF.
 State lives in ``bot_depot/state.json`` (committed by the workflow).
 
@@ -253,6 +258,64 @@ def update_weak_days(pf: dict, snapshot: dict | None, cfg: dict, decision_day: d
     return marked
 
 
+def pinned_symbols(snapshot: dict | None) -> set[str]:
+    """Stocks whose price sticks to a (probable) takeover offer."""
+    items = snapshot_store.fresh_items(snapshot.get("items", [])) if snapshot else []
+    return {item["symbol"] for item in items if item.get("symbol") and item.get("price_pinned")}
+
+
+def mark_takeovers(pf: dict, pinned: set[str], decision_day: date) -> list[str]:
+    """Mark held takeover targets to sell at the next open."""
+    marked = []
+    for position in pf["positions"]:
+        if position["symbol"] in pinned and not position.get("exit_day"):
+            position["exit_day"] = decision_day.isoformat()
+            position["exit_reason"] = "Kurs klebt an einem Übernahmeangebot (Verkauf zur Eröffnung)"
+            marked.append(position["symbol"])
+    return marked
+
+
+def _splits(frame: pd.DataFrame | None) -> list[tuple[date, float]]:
+    if frame is None or "Stock Splits" not in frame:
+        return []
+    column = frame["Stock Splits"].fillna(0)
+    return [(pd.Timestamp(day).date(), float(ratio)) for day, ratio in column.items() if ratio > 0 and ratio != 1]
+
+
+def apply_splits(position: dict, frame: pd.DataFrame | None) -> float:
+    """Convert a held position to the share count after new splits; returns the applied ratio.
+
+    Yahoo restates all earlier prices at once, so this happens before any new bar is read, also for a
+    split after the cutoff. Yahoo sometimes lists a split without restating them (too early, or a
+    spin-off booked as split): the stored close of ``last_day`` against the same close today shows it.
+    Then the price jump on the split day decides, and without a price after the split the next run.
+    """
+    through = date.fromisoformat(position.setdefault("splits_through", position["last_day"]))
+    new = [(day, ratio) for day, ratio in _splits(frame) if day > through]
+    if not new:
+        return 1.0
+    ratio = math.prod(value for _, value in new)
+    last_day = date.fromisoformat(position["last_day"])
+    same_day = [float(row["Close"]) for day, row in frame.iterrows()
+                if pd.Timestamp(day).date() == last_day and pd.notna(row["Close"])]
+    if same_day and same_day[0] > 0:
+        restated = math.log(position["last_price"] / same_day[0])
+        if abs(restated) < abs(restated - math.log(ratio)):
+            after = [bar for _, bar in _bars_after(frame, max(new[0][0] - timedelta(days=1), last_day), date.max)]
+            if not after:
+                return 1.0
+            jump = math.log(same_day[0] / float(after[0]["Open"]))
+            if abs(jump) < abs(jump - math.log(ratio)):
+                position["splits_through"] = new[-1][0].isoformat()  # the price never moved: no real split
+                return 1.0
+    shares = position["shares"] * ratio
+    position["shares"] = round(shares) if abs(shares - round(shares)) < 1e-6 else round(shares, 6)
+    for key in ("entry_price", "high_close", "stop", "last_price"):
+        position[key] = round(position[key] / ratio, 6)
+    position["splits_through"] = max(day for day, _ in new).isoformat()
+    return ratio
+
+
 def process_position(pf: dict, position: dict, bars: list[tuple[date, pd.Series]], fx: dict, cfg: dict) -> bool:
     """Walk new daily bars; returns False when the position was closed."""
     for day, bar in bars:
@@ -321,7 +384,8 @@ def buy_candidates(snapshot: dict | None, threshold: float) -> list[dict]:
     scored = [(primary_score(ensure_brodel_v2(dict(item))), item) for item in items if item.get("symbol")]
     chosen = [(score, item) for score, item in scored if score >= threshold]
     chosen.sort(key=lambda pair: (-pair[0], str(pair[1]["symbol"])))
-    return [_candidate(item, score) for score, item in chosen]
+    pinned = pinned_symbols(snapshot)
+    return [_candidate(item, score) for score, item in chosen if item["symbol"] not in pinned]
 
 
 _PRICE_IN_SUMMARY = re.compile(r"^Kurs (\d+(?:\.\d+)?),")
@@ -364,7 +428,7 @@ def rank_candidates(snapshot: dict | None, cfg: dict, decision_day: date) -> lis
     scored.sort(key=lambda item: (-item["brodel_score_v3"], str(item["symbol"])))
     top = scored[: math.ceil(len(scored) * cfg["top_share"])]
     return [_candidate(item, item["brodel_score_v3"]) for item in top
-            if not _results_soon(item, decision_day, cfg["earnings_block_days"])]
+            if not _results_soon(item, decision_day, cfg["earnings_block_days"]) and not item.get("price_pinned")]
 
 
 def monthly_targets(snapshot: dict | None, cfg: dict) -> list[dict]:
@@ -374,7 +438,7 @@ def monthly_targets(snapshot: dict | None, cfg: dict) -> list[dict]:
     when a target cannot be bought (lot too expensive, no price after the decision)."""
     items = snapshot_store.fresh_items(snapshot.get("items", [])) if snapshot else []
     scored = [(primary_score(ensure_brodel_v2(dict(item))), item) for item in items
-              if item.get("symbol") and not str(item["symbol"]).startswith("^")]
+              if item.get("symbol") and not str(item["symbol"]).startswith("^") and not item.get("price_pinned")]
     scored.sort(key=lambda pair: (-pair[0], str(pair[1]["symbol"])))
     return [_candidate(item, score) for score, item in scored[: 2 * cfg["max_positions"]]]
 
@@ -405,7 +469,8 @@ def rebalance_monthly(pf: dict, snapshot: dict | None, cfg: dict, decision_day: 
     if free <= 0 or pf["cash"] < cfg["fee"] * 10:
         return [], sells
     budget = round(pf["cash"] / free, 2)
-    placed = place_orders(pf, pf.get("targets", []), decision_day,
+    pinned = pinned_symbols(snapshot)  # an offer may have come after the list was made
+    placed = place_orders(pf, [cand for cand in pf.get("targets", []) if cand["symbol"] not in pinned], decision_day,
                           {**cfg, "cooldown_days": 0, "position_budget": budget}, fx=fx, skipped=skipped)
     return placed, sells
 
@@ -491,6 +556,8 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
             order_bars = _bars_after(bars.get(order["symbol"]), date.fromisoformat(order["order_day"]), cutoff)
             position = fill_pending(pf, order, order_bars, fx, cfg)
             if position is not None:
+                # the prices of this download already contain every split it lists
+                position["splits_through"] = max([position["entry_day"]] + [d.isoformat() for d, _ in _splits(bars.get(order["symbol"]))])
                 # the stop is active from the fill day on: the low of the fill day already counts
                 if process_position(pf, position, order_bars, fx, cfg):
                     pf["positions"].append(position)
@@ -507,6 +574,9 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
         # 2. walk new bars of held positions (stops, trailing)
         kept = []
         for position in pf["positions"]:
+            ratio = apply_splits(position, bars.get(position["symbol"]))
+            if ratio != 1:
+                summary.setdefault("splits", {})[position["symbol"]] = ratio
             new_bars = _bars_after(bars.get(position["symbol"]), date.fromisoformat(position["last_day"]), cutoff)
             if process_position(pf, position, new_bars, fx, cfg):
                 kept.append(position)
@@ -515,6 +585,9 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
         # 3. new orders from today's snapshot (once per decision day)
         if pf.get("last_decision") != decision_day.isoformat():
             placed, too_expensive = [], []
+            takeovers = mark_takeovers(pf, pinned_symbols(snapshot), decision_day)
+            if takeovers:
+                summary[f"{key}_takeovers"] = takeovers
             if pf.get("score_exit"):
                 summary[f"{key}_exits"] = update_weak_days(pf, snapshot, cfg, decision_day)
             if pf.get("rule") == "monthly":
@@ -551,7 +624,8 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
         etf["cash"] = 0.0
         etf["bought_on"] = day.isoformat()
     if etf["bought_on"] and etf_bars:
-        etf["last_value"] = round(etf["cash"] + etf["shares"] * float(etf_bars[-1][1]["Close"]), 2)
+        split = math.prod(ratio for day, ratio in _splits(bars.get(etf["symbol"])) if day > date.fromisoformat(etf["bought_on"]))
+        etf["last_value"] = round(etf["cash"] + etf["shares"] * split * float(etf_bars[-1][1]["Close"]), 2)
 
     point = {"day": cutoff.isoformat(), "etf": etf["last_value"]}
     for key, pf in state["portfolios"].items():
@@ -577,14 +651,15 @@ def download_bars(symbols: list[str], start: date) -> dict[str, pd.DataFrame]:
 
     if not symbols:
         return {}
-    raw = yf.download(symbols, start=start.isoformat(), auto_adjust=False, group_by="ticker", progress=False, threads=True)
+    raw = yf.download(symbols, start=start.isoformat(), auto_adjust=False, actions=True, group_by="ticker", progress=False, threads=True)
     result: dict[str, pd.DataFrame] = {}
     for symbol in symbols:
         try:
             frame = raw[symbol] if isinstance(raw.columns, pd.MultiIndex) else raw
         except KeyError:
             continue
-        frame = frame[["Open", "High", "Low", "Close"]].dropna(subset=["Close"])
+        columns = [c for c in ("Open", "High", "Low", "Close", "Stock Splits") if c in frame]
+        frame = frame[columns].dropna(subset=["Close"])
         if not frame.empty:
             result[symbol] = frame
     return result

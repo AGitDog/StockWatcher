@@ -1816,6 +1816,9 @@ def build_common_rule_rows(cfg: dict) -> list[dict]:
         {"Thema": "Verkauf am Stop", "Regel": f"Berührt das Tagestief den Stop, wird zum Stop-Kurs minus {fmt_pct(cfg['stop_slippage'] * 100)} verkauft, nie unter dem Tagestief. "
                                               "Eröffnet die Aktie schon darunter, wird zur Eröffnung verkauft."},
         {"Thema": "Sperre", "Regel": f"Eine verkaufte Aktie darf frühestens nach {cfg['cooldown_days']} Tagen wieder gekauft werden."},
+        {"Thema": "Übernahmen", "Regel": "Bewegt sich ein Kurs 30 Handelstage lang um weniger als 2,5 %, klebt er vermutlich an einem Übernahmeangebot. "
+                                          "Solche Aktien werden nicht gekauft und, falls im Depot, zur nächsten Eröffnung verkauft."},
+        {"Thema": "Aktiensplits", "Regel": "Stückzahl, Stop und Kaufkurs werden umgerechnet. Ein Split löst keinen Verkauf aus."},
         {"Thema": "Bewertung", "Regel": "Alle Werte in Euro, mit den Schlusskursen und den Wechselkursen des Tages."},
     ]
 

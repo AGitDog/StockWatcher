@@ -232,3 +232,8 @@ Die Detail-Box für jede Aktie soll strukturiert und aufgeräumt werden, um eine
   - *Status:* Angenommen.
   - *Kontext:* Gelernte Gewichte wurden auf denselben Daten trainiert und angewendet.
   - *Entscheidung:* Gewichte werden nur angewendet, wenn sie auf einem zeitlich getrennten, durch ein Embargo abgegrenzten Testzeitraum einen höheren Rank-IC als die Gleichgewichtung erreichen. Für Snapshot-Gewichte gilt zusätzlich ein Minimum von 60 Snapshot-Tagen. Steuern, Kosten und der ETF-Vergleich sind fester Bestandteil jeder Auswertung.
+
+- **ADR-014: Übernahmen, Aktiensplits und Währungen in den Kennzahlen (28.12.2026):**
+  - *Status:* Angenommen.
+  - *Kontext:* Die Auswertung vom 28.12.2026 fand drei Fehler: Yahoo liefert den Free Cashflow in Bilanzwährung, den Börsenwert in Handelswährung (TSM: 58 % statt rund 2 % Rendite). Der Paper-Bot hätte einen Split als Kurssturz gelesen. Intertek stand trotz festem Übernahmepreis weit oben im Rang-Score.
+  - *Entscheidung:* Der Free Cashflow wird in die Währung des Börsenwerts umgerechnet; ohne Wechselkurs gibt es keinen Wert. Gehaltene Positionen werden bei Splits umgerechnet. Kurse mit weniger als 2,5 % Spanne in 30 Handelstagen gelten als Übernahmeziel (`price_pinned`): Der Bot kauft sie nicht und verkauft gehaltene zur nächsten Eröffnung. Der Score selbst bleibt unverändert, die App zeigt einen Hinweis.
