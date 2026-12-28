@@ -112,4 +112,4 @@ def refresh_for_watchlist(symbols: list[str], today: date | None = None, path: P
         print(f"Wechselkurs EUR/JPY nicht abrufbar, Liste bleibt: {exc}", flush=True)
         eur_jpy = None
     cfg = paper_bot.DEFAULT_CONFIG
-    return update_exclusions(symbols, prices, eur_jpy, last_closes, cfg["position_budget"] - cfg["fee"], today, path)
+    return update_exclusions(symbols, prices, eur_jpy, last_closes, paper_bot.lot_limit(cfg), today, path)

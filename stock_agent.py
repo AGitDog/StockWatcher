@@ -1174,6 +1174,18 @@ def collect_v3_factors(
     }
 
 
+def recent_split_bars(history: pd.DataFrame | None, days: int = 30) -> list[list[Any]] | None:
+    """[day, open, close, split ratio] of the last ``days`` trading days, only when a split is among them."""
+    if history is None or history.empty or not {"Open", "Close", "Stock Splits"} <= set(history.columns):
+        return None
+    recent = history.tail(days)
+    ratios = recent["Stock Splits"].fillna(0)
+    if not ((ratios > 0) & (ratios != 1)).any():
+        return None
+    return [[pd.Timestamp(day).date().isoformat(), round(float(row["Open"]), 6), round(float(row["Close"]), 6), float(ratio)]
+            for (day, row), ratio in zip(recent.iterrows(), ratios) if pd.notna(row["Open"]) and pd.notna(row["Close"])]
+
+
 def build_symbol_signal_monitor(symbol_or_name: str, symbol_mappings: dict[str, str] | None = None) -> dict[str, Any]:
     resolution = resolve_symbol(symbol_or_name, symbol_mappings)
     symbol = resolution["symbol"]
@@ -1240,7 +1252,9 @@ def build_symbol_signal_monitor(symbol_or_name: str, symbol_mappings: dict[str, 
         signal_items.append("Achtung: Kurs seit 30 Handelstagen fast unverändert, vermutlich ein Übernahmeangebot. "
                             "Kaum Gewinn möglich, der Paper-Bot kauft nicht.")
 
+    split_bars = recent_split_bars(history)
     return {
+        **({"split_bars": split_bars} if split_bars else {}),  # the paper bot converts its stock-list average with it
         "symbol": symbol,
         "name": name,
         "input_name": symbol_or_name,

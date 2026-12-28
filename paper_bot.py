@@ -31,6 +31,12 @@ Since 28.12.2026, all depots:
   a held one is sold at the next open. The gain is capped, and after the delisting it could not be sold.
 - Stock splits change shares, stop and prices of a held position, so a split is not taken for a crash.
 
+Since Sprint 14 (docs/sprints/SPRINT_14_SPEC.md):
+- Costs of all depots: no fee, no stop slippage, but a bid/ask spread per region (``half_spread``).
+- Three depots "mit Puffer" hold the best 20 of a ranking until a stock leaves the best 50.
+- Four depots trade nothing but the ETF, always with the whole money (``step_etf_depot``).
+- ``state["compare"]``: the ETF bought on the common start day; ``state["basket"]``: equal-weighted stock list.
+
 Benchmark: a MSCI World ETF.
 State lives in ``bot_depot/state.json`` (committed by the workflow).
 
@@ -51,7 +57,7 @@ from typing import Any, Callable
 import pandas as pd
 
 import snapshot_store
-from stock_agent import _resolve_utc_now, ensure_brodel_v2, load_signal_snapshot_history, primary_score, snapshot_day
+from stock_agent import EUROPE_SUFFIXES, _resolve_utc_now, ensure_brodel_v2, load_signal_snapshot_history, primary_score, snapshot_day
 
 STATE_FILE = Path("bot_depot/state.json")
 WATCHLIST_NAME = "meine_watchlist.txt"
@@ -66,8 +72,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "tight_stop": 0.10,
     "tighten_after_gain": 0.25,
     "cooldown_days": 28,
-    "fee": 1.0,
-    "stop_slippage": 0.005,
+    "fee": 0.0,
+    "stop_slippage": 0.0,
+    "spread_low": 0.002,   # full bid/ask spread, USA and Europe (assumption, not measured)
+    "spread_high": 0.006,  # Japan, India, Canada, Australia and everything unknown
+    "costs_since": None,   # day an older state switched from fee to spread
     "uk_stamp_duty": 0.005,
     "japan_lot": 100,
     "min_coverage": 0.90,
@@ -79,7 +88,16 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "regime_ma_days": 200,
     "exit_score": 40,
     "exit_days": 5,
+    "hold_rank": 50,          # depots with buffer: sell once a stock is no longer among the best 50
+    "buffer_sector_limit": 5,
+    "etf_drop": 0.10,         # ETF crash brake: sell 10 % below the high, buy back 10 % above the low
+    "etf_rebound": 0.10,
+    "etf_gain": 0.05,         # ETF profit taking: sell at +5 %, buy back 3 % below the high since the sale
+    "etf_dip": 0.03,
+    "etf_ma_months": 10,
 }
+MIN_ORDER_CASH = 10.0  # less than this is a rounding rest, not a free place
+ETF_HISTORY_DAYS = 400  # calendar days of ETF closes: ten full months and 200 trading days, with reserve
 
 PORTFOLIOS = {
     "bot": {"label": "Punkte-Score ab 60", "use_stop": True, "rule": "threshold"},
@@ -87,8 +105,22 @@ PORTFOLIOS = {
     "rank": {"label": "Rang-Score beste 2 %", "use_stop": True, "rule": "rank"},
     "rank_regime": {"label": "Rang-Score mit Kaufpause", "use_stop": True, "rule": "rank", "regime_filter": True},
     "rank_exit": {"label": "Rang-Score mit Score-Ausstieg", "use_stop": True, "rule": "rank", "score_exit": True},
+    "points_buffer": {"label": "Punkte-Score mit Puffer", "use_stop": False, "rule": "buffer", "ranking": "points"},
+    "quality_buffer": {"label": "Qualität mit Puffer", "use_stop": False, "rule": "buffer", "ranking": "quality"},
+    "both_buffer": {"label": "Beide Scores mit Puffer", "use_stop": False, "rule": "buffer", "ranking": "both"},
+    "etf_brake": {"label": "ETF mit Absturzbremse", "use_stop": False, "rule": "etf", "strategy": "brake"},
+    "etf_profit": {"label": "ETF mit Gewinnmitnahme", "use_stop": False, "rule": "etf", "strategy": "profit"},
+    "etf_months": {"label": "ETF mit 10-Monats-Linie", "use_stop": False, "rule": "etf", "strategy": "months"},
+    "etf_days": {"label": "ETF mit 200-Tage-Linie", "use_stop": False, "rule": "etf", "strategy": "days"},
 }
-PORTFOLIO_FLAGS = ("use_stop", "rule", "regime_filter", "score_exit")
+PORTFOLIO_FLAGS = ("use_stop", "rule", "regime_filter", "score_exit", "ranking", "strategy")
+
+# Companies listed twice on the watchlist (checked 28.12.2026). MRK/MRK.DE and 9984.T/9434.T are different firms.
+SAME_COMPANY = [
+    ("GOOGL", "GOOG"), ("ARGX", "ARGX.BR"), ("ASML", "ASML.AS"), ("CCEP", "CCEP.L"), ("FOX", "FOXA"),
+    ("NWSA", "NWS"), ("PLTR", "PTX.F"), ("SNY", "SAN.PA"), ("SHOP", "SHOP.TO"), ("TRI", "TRI.TO"),
+]
+OTHER_LISTING = {a: b for pair in SAME_COMPANY for a, b in (pair, pair[::-1])}
 RETIRED_PORTFOLIOS = ("no_stop",)  # removed 25.11.2026 together with its values in the equity curve
 
 # exchange suffix -> (currency, price divisor); London quotes in pence
@@ -122,13 +154,21 @@ def decision_cutoff(now: datetime) -> date:
     return day
 
 
+def half_spread(symbol: str, cfg: dict) -> float:
+    """Half the bid/ask spread: a buy pays this share more than the quoted price, a sale gets it less."""
+    value = str(symbol).upper()
+    suffix = value.rsplit(".", 1)[1] if "." in value else ""
+    low = not suffix or suffix in EUROPE_SUFFIXES
+    return cfg.get("spread_low" if low else "spread_high", 0.0) / 2
+
+
 def _bars_after(frame: pd.DataFrame | None, after: date, until: date) -> list[tuple[date, pd.Series]]:
     if frame is None or frame.empty:
         return []
     rows = []
     for stamp, bar in frame.iterrows():
         day = pd.Timestamp(stamp).date()
-        if after < day <= until and all(pd.notna(bar.get(col)) for col in ("Open", "Low", "Close")):
+        if after < day <= until and all(pd.notna(bar.get(col)) and bar.get(col) > 0 for col in ("Open", "Low", "Close")):
             rows.append((day, bar))
     return rows
 
@@ -162,12 +202,26 @@ def new_state(now: datetime, config: dict[str, Any] | None = None) -> dict[str, 
         "started": snapshot_day(now),  # orders of this day and the ETF both start at the next open
         "last_run": None,
         "portfolios": {},
-        "etf": {"symbol": ETF_SYMBOL, "cash": cfg["capital"], "shares": 0.0, "bought_on": None, "last_value": cfg["capital"]},
+        "etf": _new_etf(cfg),
         "equity": [],
     }
+    _ensure_benchmarks(state)
     for key in PORTFOLIOS:
         state["portfolios"][key] = _new_portfolio(key, cfg, state["started"])
     return state
+
+
+def _new_etf(cfg: dict[str, Any]) -> dict[str, Any]:
+    return {"symbol": ETF_SYMBOL, "cash": cfg["capital"], "shares": 0.0, "bought_on": None, "last_value": cfg["capital"]}
+
+
+def _ensure_benchmarks(state: dict[str, Any], day: str | None = None) -> None:
+    """Common start of the comparison: the ETF bought that day, and the average of the stock list."""
+    capital = state["config"]["capital"]
+    if "compare" not in state:
+        state["compare"] = {"started": day or state["started"], "etf": _new_etf(state["config"])}
+    if "basket" not in state:
+        state["basket"] = {"month": None, "last_day": None, "last_value": capital, "members": {}}
 
 
 def _new_portfolio(key: str, cfg: dict[str, Any], started: str) -> dict[str, Any]:
@@ -180,7 +234,11 @@ def _new_portfolio(key: str, cfg: dict[str, Any], started: str) -> dict[str, Any
 
 def ensure_portfolios(state: dict[str, Any], now: datetime) -> list[str]:
     """Add depots that did not exist when the state was created; they start with fresh capital today."""
-    state["config"] = {**DEFAULT_CONFIG, **state.get("config", {})}
+    old = state.get("config", {})
+    state["config"] = {**DEFAULT_CONFIG, **old}
+    if "spread_low" not in old:  # Sprint 14: the spread replaces fee and stop slippage, past bookings stay as they are
+        state["config"].update({"fee": 0.0, "stop_slippage": 0.0, "costs_since": snapshot_day(now)})
+    _ensure_benchmarks(state, snapshot_day(now))
     for key in RETIRED_PORTFOLIOS:
         if state["portfolios"].pop(key, None) is not None:
             for point in state.get("equity", []):
@@ -214,7 +272,7 @@ def _sell(pf: dict, position: dict, day: date, price: float, reason: str, fx: di
     price_eur = to_eur(price, position["symbol"], day, fx)
     if price_eur is None:
         return False  # no FX rate yet: keep the position, retry next run
-    proceeds = position["shares"] * price_eur - cfg["fee"]
+    proceeds = position["shares"] * price_eur * (1 - half_spread(position["symbol"], cfg)) - cfg["fee"]
     pf["cash"] += proceeds
     cost = position["cost_eur"]
     pf["trades"].append({
@@ -310,7 +368,9 @@ def apply_splits(position: dict, frame: pd.DataFrame | None) -> float:
                 return 1.0
     shares = position["shares"] * ratio
     position["shares"] = round(shares) if abs(shares - round(shares)) < 1e-6 else round(shares, 6)
-    for key in ("entry_price", "high_close", "stop", "last_price"):
+    for key in ("entry_price", "high_close", "low_close", "stop", "last_price"):
+        if position.get(key) is None:
+            continue
         position[key] = round(position[key] / ratio, 6)
     position["splits_through"] = max(day for day, _ in new).isoformat()
     return ratio
@@ -342,6 +402,12 @@ def process_position(pf: dict, position: dict, bars: list[tuple[date, pd.Series]
     return True
 
 
+def _skip_for_a_while(pf: dict, symbol: str, day: date) -> None:
+    """Depots with buffer may buy back at once after a sale, so they keep failed orders in a list of their own."""
+    if pf.get("rule") == "buffer":
+        pf.setdefault("skip", {})[symbol] = day.isoformat()
+
+
 def fill_pending(pf: dict, order: dict, bars: list[tuple[date, pd.Series]], fx: dict, cfg: dict) -> dict | None:
     """Fill a buy order at the first open after its decision day. Returns the new position or None."""
     if not bars:
@@ -352,7 +418,7 @@ def fill_pending(pf: dict, order: dict, bars: list[tuple[date, pd.Series]], fx: 
     if open_eur is None or open_eur <= 0:
         return None
     symbol = str(order["symbol"]).upper()
-    unit_cost = open_eur * (1 + cfg.get("uk_stamp_duty", 0.0) if symbol.endswith(".L") else 1)
+    unit_cost = open_eur * (1 + half_spread(symbol, cfg)) * (1 + cfg.get("uk_stamp_duty", 0.0) if symbol.endswith(".L") else 1)
     lot = cfg.get("japan_lot", 1) if symbol.endswith(".T") else 1  # Tokyo trades in lots of 100
     budget = order.get("reserved", cfg["position_budget"])  # the monthly depot splits its cash, the others use 5,000 €
     shares = math.floor((budget - cfg["fee"]) / unit_cost / lot) * lot
@@ -360,6 +426,7 @@ def fill_pending(pf: dict, order: dict, bars: list[tuple[date, pd.Series]], fx: 
     if shares <= 0:
         pf["cash"] += order["reserved"]
         pf["cooldown"][order["symbol"]] = day.isoformat()  # do not try the same stock again tomorrow
+        _skip_for_a_while(pf, order["symbol"], day)
         pf["trades"].append({"symbol": order["symbol"], "name": order.get("name", ""), "side": "Storniert",
                              "reason": "Kleinste Kaufmenge kostet mehr als das Budget", "day": day.isoformat()})
         return None
@@ -411,7 +478,12 @@ def lot_too_expensive(cand: dict, day: date, fx: dict, cfg: dict) -> bool:
     if not str(cand["symbol"]).upper().endswith(".T") or not cand.get("price"):
         return False
     lot_eur = to_eur(cand["price"] * cfg.get("japan_lot", 1), cand["symbol"], day, fx)
-    return lot_eur is not None and lot_eur > cfg["position_budget"] - cfg["fee"]
+    return lot_eur is not None and lot_eur > lot_limit(cfg)
+
+
+def lot_limit(cfg: dict) -> float:
+    """Highest quoted price of a Tokyo lot that still fits into one place, costs included."""
+    return (cfg["position_budget"] - cfg["fee"]) / (1 + half_spread(".T", cfg))
 
 
 def _results_soon(item: dict, decision_day: date, days: int) -> bool:
@@ -466,13 +538,270 @@ def rebalance_monthly(pf: dict, snapshot: dict | None, cfg: dict, decision_day: 
     # Held stocks marked for sale still use their place: the freed cash buys from the next run on.
     # The free cash is split evenly over the free places, so the depot stays fully invested.
     free = cfg["max_positions"] - len(pf["positions"]) - len(pf["pending"])
-    if free <= 0 or pf["cash"] < cfg["fee"] * 10:
+    if free <= 0 or pf["cash"] < MIN_ORDER_CASH:
         return [], sells
     budget = round(pf["cash"] / free, 2)
     pinned = pinned_symbols(snapshot)  # an offer may have come after the list was made
     placed = place_orders(pf, [cand for cand in pf.get("targets", []) if cand["symbol"] not in pinned], decision_day,
                           {**cfg, "cooldown_days": 0, "position_budget": budget}, fx=fx, skipped=skipped)
     return placed, sells
+
+
+def buffer_ranking(snapshot: dict | None, kind: str, held: set[str]) -> list[dict]:
+    """All fresh stocks with a value, best first, every company once.
+
+    ``kind``: "points" (Punkte-Score), "quality" (block of the Rang-Score) or "both" (mean of the percentile
+    ranks in both scores). Ties: Rang-Score, then symbol. Of a company listed twice the held or ordered
+    listing counts, even without data today, otherwise the better one."""
+    items = snapshot_store.fresh_items(snapshot.get("items", [])) if snapshot else []
+    items = [i for i in items if i.get("symbol") and not str(i["symbol"]).startswith("^") and not i.get("price_pinned")]
+    rows = []
+    for item in items:
+        rank = item.get("brodel_score_v3")
+        if kind == "quality":
+            value = (item.get("signal_breakdown_v3") or {}).get("Qualitaet") if rank is not None else None
+        else:
+            value = primary_score(ensure_brodel_v2(dict(item)))
+        if value is None or (kind == "both" and rank is None):
+            continue
+        rows.append([float(value), float(rank) if rank is not None else -math.inf, item])
+    if kind == "both" and rows:
+        points = pd.Series([row[0] for row in rows]).rank(pct=True)
+        ranks = pd.Series([row[1] for row in rows]).rank(pct=True)
+        for row, a, b in zip(rows, points, ranks):
+            row[0] = round((a + b) / 2 * 100, 6)
+    rows.sort(key=lambda row: (-row[0], -row[1], str(row[2]["symbol"])))
+    result, seen = [], set()
+    for value, _, item in rows:
+        symbol = item["symbol"]
+        other = OTHER_LISTING.get(symbol)
+        if symbol not in held and other is not None and (other in held or other in seen):
+            continue
+        if other in seen and symbol in held:
+            result = [cand for cand in result if cand["symbol"] != other]
+        seen.add(symbol)
+        result.append(_candidate(item, round(value, 1)))
+    return result
+
+
+def rebalance_buffer(pf: dict, snapshot: dict | None, cfg: dict, decision_day: date, fx: dict, skipped: list) -> tuple[list[dict], list[str]]:
+    """Mark holdings that left the best ``hold_rank`` for sale, order replacements for places already free."""
+    held = {p["symbol"] for p in pf["positions"]} | {o["symbol"] for o in pf["pending"]}
+    ranking = buffer_ranking(snapshot, pf["ranking"], held)
+    best = ranking[: cfg["hold_rank"]]
+    ranked, keep = {cand["symbol"] for cand in ranking}, {cand["symbol"] for cand in best}
+    sells = []
+    for position in pf["positions"]:
+        symbol = position["symbol"]
+        if symbol in ranked and symbol not in keep and not position.get("exit_day"):
+            position["exit_day"] = decision_day.isoformat()
+            position["exit_reason"] = f"Nicht mehr unter den {cfg['hold_rank']} besten (Verkauf zur Eröffnung)"
+            sells.append(symbol)
+    free = cfg["max_positions"] - len(pf["positions"]) - len(pf["pending"])
+    if free <= 0 or pf["cash"] < MIN_ORDER_CASH:
+        return [], sells
+    budget = math.floor(pf["cash"] / free * 100) / 100
+    skip = {symbol for symbol, day in pf.get("skip", {}).items()
+            if (decision_day - date.fromisoformat(day)).days < cfg["cooldown_days"]}
+    placed = place_orders(pf, [cand for cand in best if cand["symbol"] not in skip], decision_day,
+                          {**cfg, "cooldown_days": 0, "position_budget": budget},
+                          sector_limit=cfg["buffer_sector_limit"], fx=fx, skipped=skipped)
+    return placed, sells
+
+
+# ----------------------------------------------------------------------------- depots that only trade the ETF
+def _restated(frame: pd.DataFrame | None) -> pd.DataFrame | None:
+    """Prices before a split in today's terms, also when Yahoo lists the split without converting them.
+
+    A price of 0 (Yahoo sometimes sends it) counts as missing; its row stays, because it may carry the split."""
+    if frame is None or frame.empty:
+        return frame
+    frame = frame.copy()
+    days = pd.Series([pd.Timestamp(stamp).date() for stamp in frame.index], index=frame.index)
+    prices = [column for column in ("Open", "High", "Low", "Close") if column in frame]
+    numbers = frame[prices].astype(float)
+    frame[prices] = numbers.where(numbers > 0)
+    for split_day, ratio in _splits(frame):
+        before = days < split_day
+        old, new = frame.loc[before, "Close"].dropna(), frame.loc[~before, "Close"].dropna()
+        if len(old) and len(new):
+            jump = math.log(old.iloc[-1] / new.iloc[0])
+            if abs(jump - math.log(ratio)) < abs(jump):
+                frame.loc[before, prices] = frame.loc[before, prices] / ratio
+    return frame
+
+
+def _closes(frame: pd.DataFrame | None, until: date) -> pd.Series:
+    """Daily closes up to ``until`` with dates as index."""
+    if frame is None or frame.empty:
+        return pd.Series(dtype=float)
+    closes = frame["Close"].dropna().astype(float)
+    closes.index = [pd.Timestamp(stamp).date() for stamp in closes.index]
+    return closes[[day <= until for day in closes.index]]
+
+
+def _against_line(value: float, line: float) -> str | None:
+    if abs(value - line) <= 1e-9 * line:
+        return None  # exactly on the line: no change
+    return "Kauf" if value > line else "Verkauf"
+
+
+def _etf_signal(pf: dict, track: dict, frame: pd.DataFrame | None, cfg: dict, cutoff: date) -> tuple[str, str] | None:
+    """(side, reason) the newest close asks for, whatever the depot holds."""
+    close, strategy = track["last_price"], pf["strategy"]
+    invested = bool(pf["positions"])
+    slack = 1e-9 * close  # a close exactly at the limit counts
+    if strategy == "brake":
+        if invested and close <= track["high_close"] * (1 - cfg["etf_drop"]) + slack:
+            return "Verkauf", f"{cfg['etf_drop'] * 100:.0f} % unter dem Höchststand seit dem Kauf"
+        if not invested and close >= track["low_close"] * (1 + cfg["etf_rebound"]) - slack:
+            return "Kauf", f"{cfg['etf_rebound'] * 100:.0f} % über dem Tiefststand seit dem Verkauf"
+        return None
+    if strategy == "profit":
+        if invested and close >= track["entry_price"] * (1 + cfg["etf_gain"]) - slack:
+            return "Verkauf", f"{cfg['etf_gain'] * 100:.0f} % Gewinn erreicht"
+        if not invested and close <= track["high_close"] * (1 - cfg["etf_dip"]) + slack:
+            return "Kauf", f"{cfg['etf_dip'] * 100:.0f} % unter dem Höchststand seit dem Verkauf"
+        return None
+    closes = _closes(frame, cutoff)
+    if strategy == "days":
+        days = cfg["regime_ma_days"]
+        if len(closes) < days:
+            return None
+        side = _against_line(closes.iloc[-1], closes.iloc[-days:].mean())
+        return (side, f"Schlusskurs {'über' if side == 'Kauf' else 'unter'} der {days}-Tage-Linie") if side else None
+    # month line: a month is complete once a price of the next month exists; every month is judged once
+    months = [f"{day:%Y-%m}" for day in closes.index]
+    ends = closes.groupby(months).last().iloc[:-1]
+    count = cfg["etf_ma_months"]
+    if len(ends) < count or pf.get("month_checked") == ends.index[-1]:
+        return None
+    pf["month_checked"] = ends.index[-1]
+    side = _against_line(ends.iloc[-1], ends.iloc[-count:].mean())
+    return (side, f"Monatsschluss {'über' if side == 'Kauf' else 'unter'} der {count}-Monats-Linie") if side else None
+
+
+def _etf_track(symbol: str, day: date, open_price: float, close: float) -> dict:
+    """What the depot remembers since its last trade; an invested depot adds the purchase to it."""
+    return {"symbol": symbol, "name": "iShares Core MSCI World", "shares": 0.0, "entry_price": open_price,
+            "high_close": close, "low_close": close, "stop": 0.0, "last_price": close, "last_day": day.isoformat(),
+            "splits_through": day.isoformat()}
+
+
+def step_etf_depot(pf: dict, symbol: str, frame: pd.DataFrame | None, cfg: dict, cutoff: date, decision_day: date) -> dict | None:
+    """One run of a depot that is either fully invested in the ETF or fully in cash. Returns a new order.
+
+    Order: splits, open order, highs and lows of all new closes, then one signal from the newest close.
+    An order is filled at the first open after the day it was given, never in the past."""
+    frame = _restated(frame)
+    track = pf["positions"][0] if pf["positions"] else pf.get("watch")
+    if track:
+        apply_splits(track, frame)
+    order = pf.get("order")
+    if not track and not order:
+        if pf["strategy"] in ("brake", "profit"):  # these two start invested
+            pf["order"] = {"side": "Kauf", "reason": "Start des Depots", "day": decision_day.isoformat()}
+            return pf["order"]
+        closes = _closes(frame, cutoff)
+        if closes.empty:
+            return None  # no ETF price at all: try again in the next run
+        track = pf["watch"] = _etf_track(symbol, closes.index[-1], float(closes.iloc[-1]), float(closes.iloc[-1]))
+    after = date.fromisoformat(track["last_day"] if track else order["day"])
+    for day, bar in _bars_after(frame, after, cutoff):
+        open_price, close = float(bar["Open"]), float(bar["Close"])
+        if order and day > date.fromisoformat(order["day"]):
+            if order["side"] == "Kauf":
+                track = _etf_track(symbol, day, open_price, close)
+                cost = pf["cash"]
+                shares = cost / (open_price * (1 + half_spread(symbol, cfg)))
+                track.update({"shares": shares, "cost_eur": round(cost, 2), "entry_day": day.isoformat(), "sector": "ETF",
+                              "score_at_buy": None, "currency": currency_of(symbol)[0]})
+                pf["cash"] = 0.0
+                pf["positions"], pf["watch"] = [track], None
+                pf["trades"].append({"symbol": symbol, "name": track["name"], "side": "Kauf", "reason": order["reason"], "day": day.isoformat(),
+                                     "price": round(open_price, 4), "shares": round(shares, 4), "value_eur": round(cost, 2)})
+            else:
+                _sell(pf, track, day, open_price, order["reason"], {}, cfg)
+                track = _etf_track(symbol, day, open_price, close)
+                pf["positions"], pf["watch"] = [], track
+            order = pf["order"] = None
+            continue
+        track["high_close"] = max(track["high_close"], close)
+        track["low_close"] = min(track["low_close"], close)
+        track["last_price"], track["last_day"] = close, day.isoformat()
+    if order or track is None or pf.get("signal_day") == track["last_day"]:
+        return None  # still waiting for an open, or no new trading day of the ETF
+    pf["signal_day"] = track["last_day"]
+    signal = _etf_signal(pf, track, frame, cfg, cutoff)
+    if signal is None or (signal[0] == "Kauf") == bool(pf["positions"]):
+        if not pf["positions"]:
+            pf["waited_in_cash"] = True  # the rule has kept the depot out of the ETF at least once
+        return None
+    pf["order"] = {"side": signal[0], "reason": signal[1], "day": decision_day.isoformat()}
+    return pf["order"]
+
+
+# ----------------------------------------------------------------------------- average of the stock list
+def _split_frame(item: dict) -> pd.DataFrame | None:
+    """Daily prices of a stock with a recent split, as stored by the nightly scan."""
+    rows = item.get("split_bars")
+    if not rows:
+        return None
+    frame = pd.DataFrame(rows, columns=["Day", "Open", "Close", "Stock Splits"]).set_index("Day")
+    frame.index = pd.to_datetime(frame.index)
+    return frame.assign(Low=frame[["Open", "Close"]].min(axis=1))
+
+
+def step_basket(basket: dict, snapshot: dict | None, fx: dict, cutoff: date, decision_day: date, cfg: dict) -> None:
+    """Average of the stock list: every fresh stock with the same amount, evened out once a month, no costs.
+
+    A stock without a fresh price keeps its last one. Members: ``u`` units, ``p`` last price, ``e`` the same
+    in EUR, ``d`` its day, ``s`` splits known up to this day."""
+    if snapshot is None or basket["last_day"] == decision_day.isoformat():
+        return
+    items = snapshot.get("items", []) or []
+    listed = {item.get("symbol") for item in items}
+    fresh = {item["symbol"]: item for item in snapshot_store.fresh_items(items)
+             if item.get("symbol") and not str(item["symbol"]).startswith("^") and item_price(item)}
+    members = basket["members"]
+    day = cutoff.isoformat()  # the prices belong to the last complete trading day
+    for symbol, member in members.items():
+        item = fresh.get(symbol)
+        if item is not None:
+            frame = _split_frame(item)
+            if frame is not None:
+                # on a holiday the stored day has no price of its own: compare with the last one before it
+                known_days = [stamp.date().isoformat() for stamp in frame.index if stamp.date().isoformat() <= member["d"]]
+                probe = {"shares": 1.0, "last_price": member["p"], "last_day": known_days[-1] if known_days else member["d"], "splits_through": member["s"]}
+                ratio = apply_splits(probe, frame)
+                member["u"] *= ratio
+                member["e"] /= ratio  # the value stays the same, even when the exchange rate is missing today
+                member["s"] = probe["splits_through"]
+            member["p"], member["d"] = item_price(item), day
+        value = to_eur(member["p"], symbol, cutoff, fx)
+        if value is not None:  # without a rate the last known value in EUR stays
+            member["e"] = value
+    if members:
+        basket["last_value"] = round(sum(member["u"] * member["e"] for member in members.values()), 2)
+    basket["last_day"] = decision_day.isoformat()
+    month = decision_day.strftime("%Y-%m")
+    if basket["month"] == month or data_coverage(snapshot)[0] < cfg["min_coverage"]:
+        return
+    prices = {symbol: to_eur(item_price(item), symbol, cutoff, fx) for symbol, item in fresh.items()}
+    known = {symbol: price for symbol, price in prices.items() if price}
+    if not known or len(known) < cfg["min_coverage"] * len(prices):
+        return  # exchange rates are missing: even out tomorrow
+    new = {}
+    for symbol, price in known.items():
+        new[symbol] = {"u": 0.0, "p": item_price(fresh[symbol]), "e": price, "d": day,
+                       "s": members[symbol]["s"] if symbol in members else day}
+    for symbol, member in members.items():
+        if symbol not in new and symbol in listed:
+            new[symbol] = member
+    amount = basket["last_value"] / len(new)
+    for member in new.values():
+        member["u"] = amount / member["e"]
+    basket["members"], basket["month"] = new, month
 
 
 def data_coverage(snapshot: dict | None) -> tuple[float, float]:
@@ -535,6 +864,21 @@ def portfolio_value(pf: dict, fx: dict, day: date) -> float:
     return round(total, 2)
 
 
+def _step_etf_benchmark(etf: dict, started: str, frame: pd.DataFrame | None, cfg: dict, cutoff: date, half: float) -> None:
+    """Invest everything at the first open after the start day, like the first orders of the depots, and hold."""
+    etf_bars = _bars_after(frame, date.fromisoformat(started), cutoff)
+    if etf["bought_on"] is None and etf_bars:
+        day, bar = etf_bars[0]
+        etf["shares"] = (etf["cash"] - cfg["fee"]) / (float(bar["Open"]) * (1 + half))
+        # after a missed run the open is already in the terms of a later split, which is multiplied below
+        etf["shares"] /= math.prod(ratio for later, ratio in _splits(frame) if later > day)
+        etf["cash"] = 0.0
+        etf["bought_on"] = day.isoformat()
+    if etf["bought_on"] and etf_bars:
+        split = math.prod(ratio for day, ratio in _splits(frame) if day > date.fromisoformat(etf["bought_on"]))
+        etf["last_value"] = round(etf["cash"] + etf["shares"] * split * float(etf_bars[-1][1]["Close"]), 2)
+
+
 def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: dict[str, pd.DataFrame], now: datetime) -> dict:
     """One daily run for all portfolios. Idempotent: bars are processed once, orders once per day."""
     cfg = state["config"]
@@ -549,7 +893,14 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
     state["regime"] = regime
     summary["regime"] = regime
 
+    _ensure_benchmarks(state, decision_day.isoformat())
+    etf_frame = _restated(bars.get(state["etf"]["symbol"]))
     for key, pf in state["portfolios"].items():
+        if pf.get("rule") == "etf":  # trades on ETF closes only: no snapshot, no coverage rule
+            order = step_etf_depot(pf, state["etf"]["symbol"], etf_frame, cfg, cutoff, decision_day)
+            pf["last_decision"] = decision_day.isoformat()
+            summary[f"{key}_orders"] = [order["side"]] if order else []
+            continue
         # 1. fill orders of earlier days at the next open
         still_open = []
         for order in pf["pending"]:
@@ -565,6 +916,7 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
                 age = (cutoff - date.fromisoformat(order["order_day"])).days
                 if age > cfg["order_expiry_days"]:
                     pf["cash"] += order["reserved"]
+                    _skip_for_a_while(pf, order["symbol"], cutoff)
                     pf["trades"].append({"symbol": order["symbol"], "name": order.get("name", ""), "side": "Storniert",
                                          "reason": "Keine Kursdaten nach der Kaufentscheidung", "day": cutoff.isoformat()})
                 else:
@@ -595,6 +947,11 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
                     placed, sells = rebalance_monthly(pf, snapshot, cfg, decision_day, fx, too_expensive)
                     if sells:
                         summary[f"{key}_sells"] = sells
+            elif pf.get("rule") == "buffer":
+                if data_ok and (pf["ranking"] == "points" or scored_share >= cfg.get("min_coverage", 0.0)):
+                    placed, sells = rebalance_buffer(pf, snapshot, cfg, decision_day, fx, too_expensive)
+                    if sells:
+                        summary[f"{key}_sells"] = sells
             elif pf.get("regime_filter") and regime is not None and not regime["above"]:
                 summary[f"{key}_paused"] = True  # ETF below its average: no new orders today
                 pf["paused_days"] = pf.get("paused_days", 0) + 1  # shown on the Trades page
@@ -614,20 +971,13 @@ def step(state: dict, snapshot: dict | None, bars: dict[str, pd.DataFrame], fx: 
             if too_expensive:
                 summary[f"{key}_lot_too_expensive"] = too_expensive
 
-    # ETF benchmark: invest everything at the first available open
-    etf = state["etf"]
-    # bought at the first open after the start day, like the bot's first orders
-    etf_bars = _bars_after(bars.get(etf["symbol"]), date.fromisoformat(state["started"]), cutoff)
-    if etf["bought_on"] is None and etf_bars:
-        day, bar = etf_bars[0]
-        etf["shares"] = (etf["cash"] - cfg["fee"]) / float(bar["Open"])
-        etf["cash"] = 0.0
-        etf["bought_on"] = day.isoformat()
-    if etf["bought_on"] and etf_bars:
-        split = math.prod(ratio for day, ratio in _splits(bars.get(etf["symbol"])) if day > date.fromisoformat(etf["bought_on"]))
-        etf["last_value"] = round(etf["cash"] + etf["shares"] * split * float(etf_bars[-1][1]["Close"]), 2)
+    _step_etf_benchmark(state["etf"], state["started"], etf_frame, cfg, cutoff, 0.0)
+    compare = state["compare"]  # same open and same spread as the depots that only trade the ETF
+    _step_etf_benchmark(compare["etf"], compare["started"], etf_frame, cfg, cutoff, half_spread(compare["etf"]["symbol"], cfg))
+    step_basket(state["basket"], snapshot, fx, cutoff, decision_day, cfg)
 
-    point = {"day": cutoff.isoformat(), "etf": etf["last_value"]}
+    point = {"day": cutoff.isoformat(), "etf": state["etf"]["last_value"],
+             "etf_new": compare["etf"]["last_value"], "basket": state["basket"]["last_value"]}
     for key, pf in state["portfolios"].items():
         point[key] = portfolio_value(pf, fx, cutoff)
     state["equity"] = [p for p in state["equity"] if p["day"] != point["day"]] + [point]
@@ -680,14 +1030,15 @@ def run(
         if snapshot and snapshot_store._day_of(snapshot) != snapshot_day(now):
             snapshot = None  # no snapshot for today: manage positions, but no new buys
     symbols = symbols_needed(state)  # new orders need prices only from the next run on
-    currencies = {currency_of(s)[0] for s in symbols} | {"JPY"}  # JPY: lot costs of Tokyo candidates
+    listed = {str(item["symbol"]) for item in (snapshot or {}).get("items") or [] if item.get("symbol")}  # average of the stock list
+    currencies = {currency_of(s)[0] for s in listed.union(symbols, state["basket"]["members"])} | {"JPY"}  # JPY: lot costs of Tokyo candidates
     fx_symbols = sorted(filter(None, (fx_symbol(c) for c in currencies)))
     oldest = min(
         [date.fromisoformat(state["started"])]
         + [date.fromisoformat(p["last_day"]) for pf in state["portfolios"].values() for p in pf["positions"]]
         + [date.fromisoformat(o["order_day"]) for pf in state["portfolios"].values() for o in pf["pending"]]
-        # the 200-day average of the ETF needs about 290 calendar days of closes
-        + [decision_cutoff(now) - timedelta(days=int(state["config"]["regime_ma_days"] * 1.6))]
+        # the 200-day and the 10-month average of the ETF
+        + [decision_cutoff(now) - timedelta(days=max(ETF_HISTORY_DAYS, int(state["config"]["regime_ma_days"] * 1.6)))]
     ) - timedelta(days=10)
     data = loader(symbols + fx_symbols, oldest)
     fx = {s: data[s] for s in fx_symbols if s in data}

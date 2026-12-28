@@ -242,3 +242,8 @@ Die Detail-Box für jede Aktie soll strukturiert und aufgeräumt werden, um eine
   - *Status:* Angenommen.
   - *Kontext:* Der PO möchte die erweiterten Regeln und Skills des Projekts „Agentic-Agile-Prozess“ auch hier nutzen.
   - *Entscheidung:* `AGENTS.md` liegt im Projektordner (vorher `.agents/AGENTS.md`) und folgt der Vorlage; bei Widersprüchen gelten deren Regeln. Neu sind die Release-Phase, die Zweitprüfung durch eine andere KI, die Weiche A/B im Refinement und Übergaben in `docs/team/`. Ein Push auf `main` braucht jetzt das Ja des PO, vorher war er Pflicht vor jedem „fertig“. `CLAUDE.md` bindet die Regeln für Claude ein.
+
+- **ADR-016: Kursspanne statt Gebühr und Depots mit Puffer (28.12.2026):**
+  - *Status:* Beschlossen, PO-Auftrag zur Umsetzung vom 28.12.2026. Einzelheiten: `docs/sprints/SPRINT_14_SPEC.md`.
+  - *Kontext:* Der Broker des PO nimmt nach dessen Angabe keine Ordergebühr, die Spanne zwischen Kauf- und Verkaufskurs bleibt. Alle Depots liegen hinter dem ETF, tägliches Austauschen schnitt in der Nachrechnung meist schlechter ab als Halten bis Platz 50.
+  - *Entscheidung:* Alle Depots rechnen mit einer Spanne nach Region statt Gebühr und Stop-Abschlag. Drei neue Depots halten Aktien, bis sie aus den besten 50 fallen. Vier weitere Depots handeln nur den MSCI-World-ETF nach festen Ein- und Ausstiegsregeln (Absturzbremse, Gewinnmitnahme, 10-Monats-Linie, 200-Tage-Linie). In der Rückrechnung brachte keine davon mehr Rendite als Halten. Zweiter Maßstab neben dem ETF ist der Durchschnitt der Aktienliste. Regeln eingefroren bis mindestens 31.03.2027.

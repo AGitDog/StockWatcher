@@ -71,23 +71,23 @@ def test_buy_next_open_then_trailing_stop_sells():
     bars = {"SAP.DE": _bars([
         ("2026-11-03", 100, 98, 104),   # filled at the open 100, stop 85 -> trails to 104*0.85
         ("2026-11-04", 104, 101, 110),  # stop 93.5
-        ("2026-11-05", 109, 92, 95),    # low touches 93.5 -> sold at 93.5 minus 0.5 % slippage
+        ("2026-11-05", 109, 92, 95),    # low touches 93.5 -> sold at the stop, half the spread goes off the proceeds
     ])}
     bot.step(state, None, bars, {}, _at("2026-11-05"))
     assert pf["positions"] == [] and pf["pending"] == []
     sale = [t for t in pf["trades"] if t["side"] == "Verkauf"][0]
-    fill = 93.5 * 0.995
+    fill = 93.5
     assert sale["price"] == pytest.approx(fill, abs=1e-4) and sale["day"] == "2026-11-05"
-    shares = (5000 - 1) // 100
+    shares = 49  # 50 shares would cost 5,005 EUR with half the spread of 0.2 %
     assert sale["shares"] == shares
-    assert pf["cash"] == pytest.approx(100_000 - (shares * 100 + 1) + shares * fill - 1)
+    assert pf["cash"] == pytest.approx(100_000 - shares * 100 * 1.001 + shares * fill * 0.999)
 
     twin = state["portfolios"]["points_monthly"]
     assert len(twin["positions"]) == 1 and twin["positions"][0]["last_price"] == 95
 
 
 def test_slippage_never_below_day_low():
-    state = _state()
+    state = _state(stop_slippage=0.005)  # rule until Sprint 14, still supported by the code
     bot.step(state, _snapshot("2026-11-02", [_item("SAP.DE", 62)]), {}, {}, _at("2026-11-02"))
     # stop 85 after the fill; low 84.9 touches it, 85 * 0.995 = 84.575 would be below the low
     bars = {"SAP.DE": _bars([("2026-11-03", 100, 99, 100), ("2026-11-04", 90, 84.9, 88)])}
@@ -151,7 +151,7 @@ def test_etf_benchmark_and_equity_curve():
     bars = {bot.ETF_SYMBOL: _bars([("2026-11-02", 99, 98, 99), ("2026-11-03", 100, 99, 101), ("2026-11-04", 101, 100, 105)])}
     bot.step(state, None, bars, {}, _at("2026-11-04"))
     assert state["etf"]["bought_on"] == "2026-11-03"  # first open after the start day
-    assert state["etf"]["last_value"] == pytest.approx((100_000 - 1) / 100 * 105)
+    assert state["etf"]["last_value"] == pytest.approx(100_000 / 100 * 105)
     assert state["equity"][-1]["bot"] == 100_000
 
 
@@ -168,9 +168,9 @@ def test_run_end_to_end_with_state_file(tmp_path):
     state = bot.load_state(path)
     position = state["portfolios"]["bot"]["positions"][0]
     assert position["symbol"] == "AAPL" and position["entry_price"] == 110
-    assert position["shares"] == int((5000 - 1) // 100)  # 110 USD = 100 EUR
+    assert position["shares"] == 49  # 110 USD = 100 EUR, plus half the spread
     assert "AAPL" in calls[-1] and "EURUSD=X" in calls[-1]
-    assert summary["equity"]["bot"] == pytest.approx(100_000 - 1 + (112 - 110) / 1.1 * position["shares"], abs=0.02)
+    assert summary["equity"]["bot"] == pytest.approx(100_000 - 49 * 100 * 0.001 + (112 - 110) / 1.1 * position["shares"], abs=0.02)
     assert "AAPL" in bot.status_text(state)
 
 
@@ -301,8 +301,8 @@ def test_london_stamp_duty_and_japan_lots():
     day = date(2026, 11, 3)
     london = bot.fill_pending(pf, {"symbol": "LSEG.L", "score": 60, "reserved": 5000.0},
                               [(day, pd.Series({"Open": 10000.0, "Low": 9900.0, "Close": 10000.0}))], fx, cfg)
-    assert london["shares"] == 49  # 100 EUR + 0.5 % duty each
-    assert london["cost_eur"] == pytest.approx(49 * 100.5 + 1)
+    assert london["shares"] == 49  # 100 EUR + half the spread + 0.5 % duty each
+    assert london["cost_eur"] == pytest.approx(49 * 100.1 * 1.005, abs=0.01)
     japan = bot.fill_pending(pf, {"symbol": "7203.T", "score": 60, "reserved": 5000.0},
                              [(day, pd.Series({"Open": 3000.0, "Low": 2900.0, "Close": 3000.0}))], fx, cfg)
     assert japan["shares"] == 100
@@ -423,7 +423,7 @@ def test_run_loads_enough_etf_history_for_the_average(tmp_path):
 
     bot.run(now=_at("2026-11-11"), state_path=tmp_path / "state.json", loader=loader, snapshot=_snapshot("2026-11-11", []))
     assert bot.ETF_SYMBOL in seen["symbols"]
-    assert (date(2026, 11, 11) - seen["start"]).days >= 290
+    assert (date(2026, 11, 11) - seen["start"]).days >= 400
 
 
 # ── Trades page (25.11.2026) ────────────────────────────────────────────────

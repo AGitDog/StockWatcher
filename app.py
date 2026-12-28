@@ -1090,9 +1090,9 @@ BRODEL_V3_EXPLANATIONS = {
 
 HELP_SCORE_ROWS = [
     {"Score": "Rang-Score", "Skala": "0 bis 100", "Frage": "Wie gut ist die Aktie im Vergleich zu ähnlichen Aktien?",
-     "Bausteine": "6", "Genutzt von": "die drei Rang-Score-Spieldepots, Startseite"},
+     "Bausteine": "6", "Genutzt von": "die drei Rang-Score-Spieldepots, „Qualität mit Puffer“, „Beide Scores mit Puffer“, Startseite"},
     {"Score": "Punkte-Score", "Skala": "−30 bis 90", "Frage": "Wie viele feste Punkte sammelt die Aktie bei 11 Signalen?",
-     "Bausteine": "11", "Genutzt von": "Spieldepots „Punkte-Score ab 60“, Score-Prüfstand"},
+     "Bausteine": "11", "Genutzt von": "alle Spieldepots mit „Punkte-Score“ im Namen, „Beide Scores mit Puffer“, Score-Prüfstand"},
 ]
 
 HELP_INSIDER_SOURCE_ROWS = [
@@ -1134,7 +1134,7 @@ def _help_overview() -> None:
     st.markdown(
         "- **🏠 Start:** Datenstand, beste Aktien und Spieldepots auf einen Blick.\n"
         "- **📊 Marktbeobachtung:** alle Aktien mit beiden Scores. Ein Klick auf eine Zeile öffnet die Detailansicht mit Berechnung und Unternehmenswerten.\n"
-        "- **💼 Trades:** die Spieldepots mit Käufen, Verkäufen und Stop-Loss.\n"
+        "- **💼 Trades:** die Spieldepots mit Regeln, Vergleich, Käufen und Verkäufen.\n"
         "- **🔬 Forschung:** Wahrheitsmaschine, Score-Prüfstand und Backtests.\n"
         "- **❓ Hilfe:** diese Seite."
     )
@@ -1299,13 +1299,46 @@ def _help_points_score() -> None:
 
 def _help_trades() -> None:
     st.markdown(
-        "Jedes Depot startet mit **100.000 €** und kauft Aktien für je 5.000 €, höchstens 20 Stück. Es wird nur simuliert, es fließt kein echtes Geld."
+        "Jedes der zwölf Depots startet mit **100.000 €**. Acht Depots halten höchstens 20 Aktien zu je rund 5.000 €, "
+        "vier handeln nur den MSCI-World-ETF. Es wird nur simuliert, es fließt kein echtes Geld."
     )
     st.table(pd.DataFrame(build_depot_rule_rows(paper_bot.DEFAULT_CONFIG)).set_index("Depot"))
     st.markdown(
-        "**Stop-Loss:** 15 % unter dem Kaufkurs. Er steigt mit dem höchsten Schlusskurs mit und sinkt nie. "
+        "**Stop-Loss** (die drei Rang-Score-Depots und „Punkte-Score ab 60“): 15 % unter dem Kaufkurs. Er steigt mit dem höchsten Schlusskurs mit und sinkt nie. "
         "Liegt der Höchststand 25 % über dem Kaufkurs, rückt er auf 10 % Abstand. Die genauen Regeln stehen auf der Seite **Trades**."
     )
+    st.markdown(
+        "**Kosten:** Eine Ordergebühr gibt es nicht. Eingerechnet ist die Spanne zwischen Kauf- und Verkaufskurs: 0,2 % für USA und Europa, "
+        "0,6 % für alle übrigen Börsen, in London zusätzlich 0,5 % Stempelsteuer. Steuern auf Gewinne und Zinsen auf Bargeld fehlen."
+    )
+    with st.expander("Was die drei Depots mit Puffer prüfen"):
+        st.markdown(
+            "Sie kaufen die 20 besten Aktien einer Rangliste und verkaufen erst, wenn eine Aktie nicht mehr unter den besten 50 ist. "
+            "Dieser Puffer soll unnötiges Tauschen verringern. Einen Stop-Loss gibt es nicht. "
+            "Beim Punkte-Score liegen Platz 20 und Platz 50 oft nur 5 Punkte auseinander, dort wird trotzdem häufig getauscht.\n\n"
+            "- **Punkte-Score:** ohne Mindestpunktzahl, das Depot ist also immer voll investiert.\n"
+            "- **Qualität:** nur der Baustein Qualität aus dem Rang-Score.\n"
+            "- **Beide Scores:** Mittel aus dem Platz in beiden Ranglisten.\n\n"
+            "Höchstens 5 Aktien je Branche, jede Firma nur einmal, auch wenn sie an zwei Börsen notiert ist."
+        )
+    with st.expander("Was die vier ETF-Depots prüfen"):
+        st.markdown(
+            "Sie handeln nur den MSCI-World-ETF, immer mit dem ganzen Geld. Die Frage: Bringt Ein- und Aussteigen mehr als einfaches Halten, "
+            "oder wenigstens kleinere Rückgänge?\n\n"
+            "In der Rückrechnung von August 2010 bis Dezember 2026 (in Euro, mit 0,2 % Spanne, ohne Zinsen und Steuern) "
+            "brachte **keine** Regel mehr Rendite als Halten:\n\n"
+            "| Regel | Rendite pro Jahr | Größter Rückgang |\n|---|---|---|\n"
+            "| Nur halten | 12,4 % | −34 % |\n| Absturzbremse | 11,5 % | −23 % |\n| Gewinnmitnahme | 10,3 % | −31 % |\n"
+            "| 10-Monats-Linie | 8,4 % | −20 % |\n| 200-Tage-Linie | 6,6 % | −23 % |\n\n"
+            "Nach einer Gewinnmitnahme kann der Kurs lange weitersteigen, ohne dass das Depot dabei ist. Das ist gewollt und Teil des Versuchs. "
+            "Die meisten Regeln handeln nur ein- bis viermal im Jahr, rechne also mit langen ruhigen Phasen."
+        )
+    with st.expander("Wie der Durchschnitt der Aktienliste entsteht"):
+        st.markdown(
+            "Alle Aktien der Liste zählen gleich viel, in Euro und ohne Kosten. Einmal im Monat wird neu gleich verteilt. "
+            "Liegt ein Depot darüber, hat seine Auswahl besser abgeschnitten als die Liste im Ganzen. Dividenden sind nicht enthalten, "
+            "bei den Aktien-Depots auch nicht. Der ETF legt seine Dividenden an, er hat dadurch einen kleinen Vorteil."
+        )
     with st.expander("Was die zwei jüngeren Rang-Score-Depots prüfen (seit 11.11.2026)"):
         st.markdown(
             "Das Rang-Score-Depot kauft jeden Tag die besten 2 %, auch mitten in einem Börsencrash, und hält Aktien, "
@@ -1757,8 +1790,22 @@ BOT_SERIES = {
     "rank_exit": "Rang-Score mit Score-Ausstieg",
     "bot": "Punkte-Score ab 60",
     "points_monthly": "Punkte-Score monatlich neu",
+    "points_buffer": "Punkte-Score mit Puffer",
+    "quality_buffer": "Qualität mit Puffer",
+    "both_buffer": "Beide Scores mit Puffer",
+    "etf_brake": "ETF mit Absturzbremse",
+    "etf_profit": "ETF mit Gewinnmitnahme",
+    "etf_months": "ETF mit 10-Monats-Linie",
+    "etf_days": "ETF mit 200-Tage-Linie",
     "etf": "MSCI World ETF",
+    "basket": "Durchschnitt der Aktienliste",
 }
+BENCHMARKS = ("etf", "basket")
+ETF_DEPOTS = ("etf_brake", "etf_profit", "etf_months", "etf_days")
+
+
+def depot_group(key: str) -> str:
+    return "Maßstab" if key in BENCHMARKS else "Nur ETF" if key in ETF_DEPOTS else "Aktien"
 
 
 def build_bot_equity_frame(state: dict) -> pd.DataFrame:
@@ -1772,6 +1819,8 @@ def build_bot_equity_frame(state: dict) -> pd.DataFrame:
 
 def depot_score_name(portfolio: dict) -> str:
     """The score a depot buys by."""
+    if portfolio.get("rule") == "buffer":
+        return {"quality": "Qualität (0–25)", "both": "Prozentrang beider Scores"}.get(portfolio.get("ranking"), "Punkte-Score")
     return "Rang-Score" if portfolio.get("rule") == "rank" else "Punkte-Score"
 
 
@@ -1780,7 +1829,10 @@ def build_depot_rule_rows(cfg: dict) -> list[dict]:
     rank_buy = (f"die besten {cfg['top_share'] * 100:.0f} % des Tages nach Rang-Score; höchstens {cfg['max_buys_per_day']} Käufe pro Tag, "
                 f"höchstens {math.floor(cfg['sector_cap'] * cfg['max_positions'])} Aktien je Sektor, nichts in der Woche vor Quartalszahlen")
     stop = "per Stop-Loss"
-    return [
+    buffer_sale = f"kein Stop-Loss: zur nächsten Eröffnung, sobald die Aktie nicht mehr unter den besten {cfg['hold_rank']} ist"
+    buffer_buy = f"die {cfg['max_positions']} besten nach {{}}, höchstens {cfg['buffer_sector_limit']} je Branche, jede Firma nur einmal"
+    percent = {key: f"{cfg[key] * 100:.0f} %" for key in ("etf_drop", "etf_rebound", "etf_gain", "etf_dip")}
+    rows = [
         {"Depot": BOT_SERIES["rank"], "Kauft": rank_buy, "Verkauft": stop,
          "Wozu": "Hauptdepot des Rang-Scores"},
         {"Depot": BOT_SERIES["rank_regime"],
@@ -1796,26 +1848,54 @@ def build_depot_rule_rows(cfg: dict) -> list[dict]:
                   "das freie Geld wird gleichmäßig auf die freien Plätze verteilt, das Depot bleibt voll investiert",
          "Verkauft": "kein Stop-Loss: beim Monatswechsel, wenn die Aktie nicht mehr zu den 20 besten gehört",
          "Wozu": f"Wählt der Punkte-Score ohne Stop-Loss gut aus? Gegenstück zu „{BOT_SERIES['bot']}“"},
+        {"Depot": BOT_SERIES["points_buffer"], "Kauft": buffer_buy.format("Punkte-Score"), "Verkauft": buffer_sale,
+         "Wozu": "Bringt längeres Halten mehr als häufiges Tauschen?"},
+        {"Depot": BOT_SERIES["quality_buffer"], "Kauft": buffer_buy.format("dem Baustein Qualität des Rang-Scores"), "Verkauft": buffer_sale,
+         "Wozu": "Reicht es, nur auf gesunde Firmen zu setzen?"},
+        {"Depot": BOT_SERIES["both_buffer"], "Kauft": buffer_buy.format("dem mittleren Platz in Punkte-Score und Rang-Score"), "Verkauft": buffer_sale,
+         "Wozu": "Sind beide Scores zusammen besser als einer allein?"},
+        {"Depot": BOT_SERIES["etf_brake"], "Kauft": f"am Start; nach einem Verkauf wieder, wenn der ETF {percent['etf_rebound']} über seinem Tiefststand schließt",
+         "Verkauft": f"alles, wenn der ETF {percent['etf_drop']} unter seinem Höchststand seit dem Kauf schließt",
+         "Wozu": "Lässt sich ein Börsencrash abfedern?"},
+        {"Depot": BOT_SERIES["etf_profit"], "Kauft": f"am Start; nach einem Verkauf wieder, wenn der ETF {percent['etf_dip']} unter seinem Höchststand schließt",
+         "Verkauft": f"alles bei {percent['etf_gain']} Gewinn",
+         "Wozu": "Lohnt es sich, Gewinne mitzunehmen? Steigt der Kurs danach ohne Rücksetzer weiter, bleibt das Geld in bar"},
+        {"Depot": BOT_SERIES["etf_months"], "Kauft": f"wenn der Monatsschluss über dem Mittel der letzten {cfg['etf_ma_months']} Monatsschlüsse liegt",
+         "Verkauft": "alles, wenn der Monatsschluss darunter liegt", "Wozu": "Hilft es, einmal im Monat auf den Trend zu schauen?"},
+        {"Depot": BOT_SERIES["etf_days"], "Kauft": f"wenn der Schlusskurs über dem Mittel der letzten {cfg['regime_ma_days']} Tage liegt",
+         "Verkauft": "alles, wenn der Schlusskurs darunter liegt", "Wozu": "Hilft es, täglich auf den Trend zu schauen?"},
         {"Depot": BOT_SERIES["etf"], "Kauft": f"einmal am Start für das ganze Geld ({paper_bot.ETF_SYMBOL})", "Verkauft": "nie",
          "Wozu": "Messlatte: Das schafft man ohne jeden Aufwand"},
+        {"Depot": BOT_SERIES["basket"], "Kauft": "alle Aktien der Liste zu gleichen Teilen, einmal im Monat neu verteilt, ohne Kosten",
+         "Verkauft": "nur beim monatlichen Verteilen", "Wozu": "Messlatte: Wählt ein Depot besser aus als der Zufall?"},
     ]
+    groups = {label: depot_group(key) for key, label in BOT_SERIES.items()}
+    return [{"Gruppe": groups[row["Depot"]], **row} for row in rows]
 
 
 def build_common_rule_rows(cfg: dict) -> list[dict]:
     """Rules every depot follows."""
+    since = cfg.get("costs_since")
+    switched = f"Seit dem {since[8:10]}.{since[5:7]}.{since[:4]} ersetzt sie" if since else "Sie ersetzt"
     return [
         {"Thema": "Wann", "Regel": "Einmal täglich nach dem letzten US-Lauf. Entschieden wird nur mit dem Snapshot dieses Tages."},
         {"Thema": "Datenprüfung", "Regel": f"Neue Käufe nur, wenn mindestens {cfg['min_coverage'] * 100:.0f} % der Tagesdaten frisch sind."},
         {"Thema": "Betrag", "Regel": f"{_de_number(cfg['position_budget'], 0)} € je Aktie, höchstens {cfg['max_positions']} Aktien je Depot. Startkapital {_de_number(cfg['capital'], 0)} €. "
-                                     "Ausnahme „Punkte-Score monatlich neu“: Es teilt sein freies Geld gleichmäßig auf die freien Plätze auf."},
-        {"Thema": "Kauf", "Regel": f"Zur Eröffnung am nächsten Handelstag an der Heimatbörse der Aktie. {_de_number(cfg['fee'], 0)} € Gebühr, "
-                                   f"London {fmt_pct(cfg['uk_stamp_duty'] * 100)} Stempelsteuer. Tokio handelt nur in 100er-Paketen. Aktien, deren Paket mehr als "
-                                   f"{_de_number(cfg['position_budget'], 0)} € kostet, werden gar nicht bewertet und nie gekauft. Ohne Kurs verfällt eine Order nach {cfg['order_expiry_days']} Tagen."},
+                                     "Ausnahmen: „Punkte-Score monatlich neu“ und die drei Depots mit Puffer teilen ihr freies Geld gleichmäßig auf die freien Plätze auf. "
+                                     "Die ETF-Depots sind immer ganz investiert oder ganz in bar."},
+        {"Thema": "Kosten", "Regel": f"Keine Ordergebühr. Eingerechnet ist die Spanne zwischen Kauf- und Verkaufskurs: {fmt_pct(cfg['spread_low'] * 100)} für USA und Europa, "
+                                     f"{fmt_pct(cfg['spread_high'] * 100)} für Japan, Indien, Kanada und übrige Börsen, je zur Hälfte beim Kauf und beim Verkauf. "
+                                     f"London zusätzlich {fmt_pct(cfg['uk_stamp_duty'] * 100)} Stempelsteuer beim Kauf. Die Spanne ist eine Annahme. "
+                                     f"{switched} 1 € Gebühr und 0,5 % Abschlag beim Stop-Loss, frühere Buchungen bleiben unverändert."},
+        {"Thema": "Kauf", "Regel": f"Zur Eröffnung am nächsten Handelstag an der Heimatbörse der Aktie. "
+                                   f"Tokio handelt nur in 100er-Paketen. Aktien, deren Paket mehr als "
+                                   f"{_de_number(cfg['position_budget'], 0)} € kostet, werden gar nicht bewertet und nie gekauft. Ohne Kurs verfällt eine Order nach {cfg['order_expiry_days']} Tagen, nur eine ETF-Order wartet weiter."},
         {"Thema": "Stop-Loss", "Regel": f"Startet {cfg['initial_stop'] * 100:.0f} % unter dem Kaufkurs und wird mit dem höchsten Schlusskurs nachgezogen, nie zurück. "
                                         f"Ab +{cfg['tighten_after_gain'] * 100:.0f} % Gewinn liegt er nur noch {cfg['tight_stop'] * 100:.0f} % unter dem Höchststand."},
-        {"Thema": "Verkauf am Stop", "Regel": f"Berührt das Tagestief den Stop, wird zum Stop-Kurs minus {fmt_pct(cfg['stop_slippage'] * 100)} verkauft, nie unter dem Tagestief. "
+        {"Thema": "Verkauf am Stop", "Regel": f"Berührt das Tagestief den Stop, wird zum Stop-Kurs verkauft. "
                                               "Eröffnet die Aktie schon darunter, wird zur Eröffnung verkauft."},
-        {"Thema": "Sperre", "Regel": f"Eine verkaufte Aktie darf frühestens nach {cfg['cooldown_days']} Tagen wieder gekauft werden."},
+        {"Thema": "Sperre", "Regel": f"Eine verkaufte Aktie darf frühestens nach {cfg['cooldown_days']} Tagen wieder gekauft werden. "
+                                     "Das gilt nicht für „Punkte-Score monatlich neu“ und die Depots mit Puffer."},
         {"Thema": "Übernahmen", "Regel": "Bewegt sich ein Kurs 30 Handelstage lang um weniger als 2,5 %, klebt er vermutlich an einem Übernahmeangebot. "
                                           "Solche Aktien werden nicht gekauft und, falls im Depot, zur nächsten Eröffnung verkauft."},
         {"Thema": "Aktiensplits", "Regel": "Stückzahl, Stop und Kaufkurs werden umgerechnet. Ein Split löst keinen Verkauf aus."},
@@ -1835,9 +1915,106 @@ def _change(equity: list[dict], key: str, since: str) -> float | None:
     return (rows[-1][key] / rows[0][key] - 1) * 100
 
 
+def _etf_state(portfolio: dict) -> str:
+    state = "investiert" if portfolio.get("positions") else "in bar"
+    return state + (f", {portfolio['order']['side']} bestellt" if portfolio.get("order") else "")
+
+
 def _stock_count(portfolio: dict) -> str:
+    if portfolio.get("rule") == "etf":
+        return _etf_state(portfolio)
     held, pending = len(portfolio.get("positions", [])), len(portfolio.get("pending", []))
     return f"{held}" + (f" + {pending} {'Order' if pending == 1 else 'Orders'}" if pending else "")
+
+
+def common_start(state: dict) -> str | None:
+    """First booked day of the comparison all depots share; None before the first run with the new depots."""
+    first = _first_equity_row(state.get("equity", []), "etf_new")
+    return first["day"] if first else None
+
+
+def _etf_key(state: dict, since: str) -> str:
+    """The ETF bought on the common start day pays the spread; the older one only serves earlier starts."""
+    start = common_start(state)
+    return "etf_new" if start and since >= start else "etf"
+
+
+def _max_drawdown(equity: list[dict], key: str, since: str) -> float | None:
+    """Largest fall from a previous high to a later value since ``since``, in percent (0 or negative)."""
+    values = [row[key] for row in equity if row.get("day", "") >= since and isinstance(row.get(key), (int, float))]
+    if not values:
+        return None
+    high, worst = values[0], 0.0
+    for value in values:
+        high = max(high, value)
+        worst = min(worst, value / high - 1)
+    return worst * 100
+
+
+def _turnover(state: dict, key: str, since: str) -> float | None:
+    """Sales since ``since`` in percent of the average depot value."""
+    values = [row[key] for row in state.get("equity", []) if row.get("day", "") >= since and isinstance(row.get(key), (int, float))]
+    trades = state["portfolios"].get(key, {}).get("trades", [])
+    sold = sum(trade.get("value_eur") or 0 for trade in trades if trade.get("side") == "Verkauf" and trade.get("day", "") > since)
+    return sold / (sum(values) / len(values)) * 100 if values else None
+
+
+def _depot_note(state: dict, key: str) -> str:
+    if key in ETF_DEPOTS and _rule_never_fired(state, key):
+        return "Noch kein Ausstieg"
+    return "Sonderregel noch nicht aktiv" if _rule_never_fired(state, key) else ""
+
+
+def build_common_comparison_rows(state: dict) -> list[dict]:
+    """All depots and both benchmarks over exactly the same days."""
+    since = common_start(state)
+    if since is None:
+        return []
+    equity = state["equity"]
+    etf, basket = _change(equity, "etf_new", since), _change(equity, "basket", since)
+
+    def gap(own, other):
+        if own is None or other is None:
+            return "–"
+        value = round(own - other, 1) + 0.0  # + 0.0 turns -0.0 into 0.0
+        return f"{'+' if value > 0 else ''}{_de_number(value, 1)} Pkt."
+
+    rows = []
+    for key, label in BOT_SERIES.items():
+        series = "etf_new" if key == "etf" else key
+        own = _change(equity, series, since)
+        if own is None:
+            continue
+        benchmark = key in BENCHMARKS
+        rows.append({
+            "Gruppe": depot_group(key),
+            "Depot": label,
+            "Rendite": fmt_pct(own, 1, signed=True),
+            "Abstand zum ETF": "–" if key == "etf" else gap(own, etf),
+            "Abstand zur Aktienliste": "–" if key == "basket" else gap(own, basket),
+            "Größter Rückgang": fmt_pct(_max_drawdown(equity, series, since), 1),
+            "Umschlag": "–" if benchmark else fmt_pct(_turnover(state, key, since), 0),
+            "Bestand": "–" if benchmark else _stock_count(state["portfolios"].get(key, {})),
+            "Hinweis": "" if benchmark else _depot_note(state, key),
+        })
+    return rows
+
+
+def build_common_equity_frame(state: dict, group: str) -> pd.DataFrame:
+    """Values since the common start as percent change, for one group plus both benchmarks."""
+    since = common_start(state)
+    if since is None:
+        return pd.DataFrame()
+    frame = pd.DataFrame([row for row in state["equity"] if row["day"] >= since])
+    frame["day"] = pd.to_datetime(frame["day"])
+    frame = frame.set_index("day")
+    columns = {}
+    for key, label in BOT_SERIES.items():
+        series = "etf_new" if key == "etf" else key
+        if depot_group(key) in (group, "Maßstab") and series in frame:
+            values = pd.to_numeric(frame[series], errors="coerce")
+            columns[label] = (values / values.iloc[0] - 1) * 100
+    return pd.DataFrame(columns)
 
 
 def build_depot_status_rows(state: dict) -> list[dict]:
@@ -1852,15 +2029,16 @@ def build_depot_status_rows(state: dict) -> list[dict]:
         since = first["day"]
         portfolio = state["portfolios"].get(key, {})
         own = _change(equity, key, since)
-        etf = _change(equity, "etf", since)
+        etf = _change(equity, _etf_key(state, since), since)
         rows.append({
+            "Gruppe": depot_group(key),
             "Depot": label,
             "Seit": f"{since[8:10]}.{since[5:7]}.",
             "Wert €": _de_number(last.get(key, 0), 0),
             "Seit Start": fmt_pct(own, 1, signed=True),
             "ETF im selben Zeitraum": "–" if key == "etf" else fmt_pct(etf, 1, signed=True),
             "Vorsprung": "–" if key == "etf" or own is None or etf is None else f"{'+' if own - etf > 0 else ''}{_de_number(own - etf, 1)} Pkt.",
-            "Aktien": "–" if key == "etf" else _stock_count(portfolio),
+            "Bestand": "–" if key in BENCHMARKS else _stock_count(portfolio),
         })
     return rows
 
@@ -1872,11 +2050,21 @@ DEPOT_COMPARISONS = [
     ("Hilft der Score-Ausstieg?", "rank_exit", "rank"),
     ("Schlägt der Rang-Score den ETF?", "rank", "etf"),
     ("Schlägt der Punkte-Score den ETF?", "bot", "etf"),
+    ("Puffer oder monatlich neu sortieren?", "points_buffer", "points_monthly"),
+    ("Wählt der Baustein Qualität besser aus als der Zufall?", "quality_buffer", "basket"),
+    ("Sind beide Scores zusammen besser als der Punkte-Score?", "both_buffer", "points_buffer"),
+    ("Schlägt die Absturzbremse das Halten?", "etf_brake", "etf_new"),
+    ("Schlägt die Gewinnmitnahme das Halten?", "etf_profit", "etf_new"),
+    ("Schlägt die 10-Monats-Linie das Halten?", "etf_months", "etf_new"),
+    ("Schlägt die 200-Tage-Linie das Halten?", "etf_days", "etf_new"),
 ]
+SERIES_LABELS = {**BOT_SERIES, "etf_new": BOT_SERIES["etf"]}
 
 
 def _rule_never_fired(state: dict, key: str) -> bool:
     portfolio = state["portfolios"].get(key, {})
+    if portfolio.get("rule") == "etf":
+        return not portfolio.get("waited_in_cash") and not any(trade.get("side") == "Verkauf" for trade in portfolio.get("trades", []))
     if portfolio.get("regime_filter"):
         return not portfolio.get("paused_days")
     if portfolio.get("score_exit"):
@@ -1898,15 +2086,17 @@ def build_depot_comparison_rows(state: dict) -> list[dict]:
         if own is None or theirs is None:
             continue
         gap = own - theirs
-        if _rule_never_fired(state, key):
+        if key in ETF_DEPOTS and _rule_never_fired(state, key):
+            verdict = "noch kein Ausstieg, deshalb kein Ergebnis"
+        elif _rule_never_fired(state, key):
             verdict = "Regel hat noch nie gegriffen, der Abstand kommt nur von anderen Kaufterminen"
         elif abs(gap) < 0.05:
             verdict = "gleichauf"
         else:
-            verdict = f"{BOT_SERIES[key] if gap > 0 else BOT_SERIES[other]} vorn"
+            verdict = f"{SERIES_LABELS[key] if gap > 0 else SERIES_LABELS[other]} vorn"
         rows.append({
             "Frage": question,
-            "Vergleich": f"{BOT_SERIES[key]} gegen {BOT_SERIES[other]}",
+            "Vergleich": f"{SERIES_LABELS[key]} gegen {SERIES_LABELS[other]}",
             "Seit": f"{since[8:10]}.{since[5:7]}.",
             "Ergebnis": f"{fmt_pct(own, 1, signed=True)} gegen {fmt_pct(theirs, 1, signed=True)}",
             "Stand": verdict,
@@ -1927,6 +2117,12 @@ def build_bot_position_rows(portfolio: dict, config: dict) -> list[dict]:
     rows = []
     for position in portfolio.get("positions", []):
         entry, last, stop = position["entry_price"], position["last_price"], position["stop"]
+        if portfolio.get("rule") == "etf":
+            rows.append({"Symbol": position["symbol"], "Name": position.get("name", ""), "Gekauft am": position["entry_day"],
+                         "Stück": round(position["shares"], 2), "Kaufkurs": round(entry, 2), "Aktuell": round(last, 2),
+                         "Plus/Minus %": round((last / entry - 1) * 100, 1), "Wert €": position.get("last_value_eur", position["cost_eur"]),
+                         "Höchster Schlusskurs seit dem Kauf": round(position["high_close"], 2)})
+            continue
         row = {
             "Symbol": position["symbol"],
             "Name": position.get("name", ""),
@@ -1946,6 +2142,8 @@ def build_bot_position_rows(portfolio: dict, config: dict) -> list[dict]:
             row["Rang-Score heute"] = position.get("last_score")
             row[f"Tage unter {config['exit_score']}"] = position.get("weak_days", 0)
             row["Verkauf"] = "zur nächsten Eröffnung" if position.get("exit_day") else ""
+        if portfolio.get("rule") == "buffer":
+            row["Verkauf"] = f"zur nächsten Eröffnung, nicht mehr unter den {config['hold_rank']} besten" if position.get("exit_day") else ""
         if portfolio.get("rule") == "monthly":
             row["Verkauf"] = "zur nächsten Eröffnung, nicht mehr unter den 20 besten" if position.get("exit_day") else ""
         rows.append(row)
@@ -1974,9 +2172,43 @@ def build_bot_trade_rows(portfolio: dict) -> list[dict]:
     return rows
 
 
+def _etf_status_line(portfolio: dict, cfg: dict) -> str:
+    """Invested or in cash, and the price at which that changes."""
+    order = portfolio.get("order")
+    if order:
+        return f"**{order['side']} bestellt** am {order['day'][8:10]}.{order['day'][5:7]}. ({order['reason']}), ausgeführt wird zur nächsten Eröffnung."
+    strategy = portfolio.get("strategy")
+    if portfolio.get("positions"):
+        position = portfolio["positions"][0]
+        limit = {"brake": position["high_close"] * (1 - cfg["etf_drop"]), "profit": position["entry_price"] * (1 + cfg["etf_gain"])}.get(strategy)
+        text = f"**Investiert** seit dem {position['entry_day'][8:10]}.{position['entry_day'][5:7]}., Schlusskurs {_de_number(position['last_price'])} €."
+        if limit:
+            return text + f" Verkauft wird bei einem Schlusskurs {'bis' if strategy == 'brake' else 'ab'} {_de_number(limit)} €."
+        return text + (" Geprüft wird wieder nach dem Monatswechsel." if strategy == "months" else " Geprüft wird jeden Handelstag.")
+    watch = portfolio.get("watch")
+    if not watch:
+        return "**In bar.** Es fehlen noch ETF-Kurse."
+    if not portfolio.get("trades"):
+        return "**In bar.** Der ETF lag bisher nicht über der Linie, oder die Kursgeschichte ist zu kurz."
+    limit = {"brake": watch["low_close"] * (1 + cfg["etf_rebound"]), "profit": watch["high_close"] * (1 - cfg["etf_dip"])}.get(strategy)
+    if strategy == "profit":
+        return (f"**In bar.** Gekauft wird bei einem Schlusskurs bis {_de_number(limit)} €. "
+                "Steigt der ETF ohne Rücksetzer weiter, bleibt das Geld in bar. Das gehört zum Versuch.")
+    if strategy == "brake":
+        return f"**In bar.** Gekauft wird bei einem Schlusskurs ab {_de_number(limit)} €."
+    return "**In bar**, bis der ETF wieder über der Linie schließt."
+
+
 def depot_status_line(state: dict, key: str, cfg: dict) -> str | None:
     """What the special rule of a depot is doing right now."""
     portfolio = state["portfolios"][key]
+    if portfolio.get("rule") == "etf":
+        return _etf_status_line(portfolio, cfg)
+    if portfolio.get("rule") == "buffer":
+        leaving = [p["symbol"] for p in portfolio.get("positions", []) if p.get("exit_day")]
+        if leaving:
+            return f"Wird zur nächsten Eröffnung verkauft: {', '.join(leaving)}. Der Ersatz wird im Lauf danach bestellt."
+        return f"Zurzeit ist kein Verkauf geplant. Aktien bleiben, solange sie unter den besten {cfg['hold_rank']} sind."
     if portfolio.get("regime_filter"):
         regime = state.get("regime")
         paused = portfolio.get("paused_days", 0)
@@ -2014,8 +2246,9 @@ def render_bot_tab():
     state = paper_bot.load_state()
     cfg = {**paper_bot.DEFAULT_CONFIG, **((state or {}).get("config") or {})}
     st.markdown(
-        "Fünf Spieldepots kaufen mit je 100.000 € Spielgeld nach festen Regeln. Jedes Depot beantwortet eine Frage, "
-        "und alle treten gegen einen MSCI-World-ETF an. Es fließt kein echtes Geld."
+        "Zwölf Spieldepots handeln mit je 100.000 € Spielgeld nach festen Regeln: acht kaufen Aktien, vier nur einen MSCI-World-ETF. "
+        "Jedes Depot beantwortet eine Frage. Gemessen wird gegen das einfache Halten des ETF und gegen den Durchschnitt unserer Aktienliste. "
+        "Es fließt kein echtes Geld."
     )
 
     st.markdown("#### Was macht welches Depot?")
@@ -2035,15 +2268,30 @@ def render_bot_tab():
         st.warning(f"Am {coverage['day']} waren nur {coverage['fresh'] * 100:.0f} % der Daten frisch. An diesem Tag gab es keine neuen Käufe.")
 
     last = state["equity"][-1] if state["equity"] else {}
-    st.markdown("#### Stand")
-    st.dataframe(pd.DataFrame(build_depot_status_rows(state)), use_container_width=True, hide_index=True)
     day = last.get("day", "")
-    st.caption(f"Bewertet mit Schlusskursen bis {day[8:10]}.{day[5:7]}.{day[:4]}, letzter Lauf {state['last_run'][:16].replace('T', ' ')} UTC. "
-               "Jedes Depot wird ab seinem eigenen Start gemessen und mit dem ETF über genau dieselben Tage verglichen.")
+    start = common_start(state)
+    if start:
+        st.markdown(f"#### Alle Depots seit dem {start[8:10]}.{start[5:7]}.{start[:4]}")
+        st.dataframe(pd.DataFrame(build_common_comparison_rows(state)), use_container_width=True, hide_index=True)
+        st.caption("Alle starten am selben Tag, deshalb zählt dieser Vergleich. Größter Rückgang: tiefster Fall von einem Höchstwert. "
+                   "Umschlag: Verkäufe im Verhältnis zum mittleren Depotwert. Erste Bilanz am 31.03.2027, bis dahin bleiben die Regeln unverändert.")
+        for group in ("Aktien", "Nur ETF"):
+            chart = build_common_equity_frame(state, group)
+            if len(chart) > 1:
+                st.markdown(f"**{'Aktien-Depots' if group == 'Aktien' else 'Depots nur mit ETF'}** (Veränderung in %)")
+                st.line_chart(chart)
+    else:
+        st.info("Die sieben neuen Depots starten mit dem nächsten nächtlichen US-Lauf. Ab dann werden hier alle Depots über denselben Zeitraum verglichen.")
 
-    equity = build_bot_equity_frame(state)
+    st.markdown("#### Jedes Depot seit seinem eigenen Start")
+    st.dataframe(pd.DataFrame(build_depot_status_rows(state)), use_container_width=True, hide_index=True)
+    st.caption(f"Bewertet mit Schlusskursen bis {day[8:10]}.{day[5:7]}.{day[:4]}, letzter Lauf {state['last_run'][:16].replace('T', ' ')} UTC. "
+               "Jedes Depot wird mit dem ETF über genau dieselben Tage verglichen.")
+
+    equity = build_bot_equity_frame(state)[[BOT_SERIES[key] for key in ("rank", "rank_regime", "rank_exit", "bot", "points_monthly", "etf")]]
     if len(equity) > 1:
-        st.line_chart(equity)
+        with st.expander("Verlauf der fünf älteren Depots seit November 2026"):
+            st.line_chart(equity)
 
     comparisons = build_depot_comparison_rows(state)
     if comparisons:
@@ -2066,8 +2314,11 @@ def render_bot_tab():
         st.info(status)
     cols = st.columns(3)
     cols[0].metric("Wert", f"{_de_number(last.get(key, cfg['capital']), 0)} €")
-    cols[1].metric("Aktien", f"{len(portfolio['positions'])} von {cfg['max_positions']}",
-                   f"+ {len(portfolio['pending'])} offene Orders" if portfolio["pending"] else None, delta_color="off")
+    if portfolio.get("rule") == "etf":
+        cols[1].metric("Zustand", _etf_state(portfolio))
+    else:
+        cols[1].metric("Aktien", f"{len(portfolio['positions'])} von {cfg['max_positions']}",
+                       f"+ {len(portfolio['pending'])} offene Orders" if portfolio["pending"] else None, delta_color="off")
     cols[2].metric("Bargeld", f"{_de_number(portfolio['cash'], 0)} €")
 
     score_name = depot_score_name(portfolio)
@@ -2080,7 +2331,7 @@ def render_bot_tab():
             st.caption("Stop-Kurs: Fällt der Kurs darauf, wird verkauft. Luft bis Stop: wie weit der Kurs noch fallen darf. "
                        "Stop-Regel: Abstand zum höchsten Schlusskurs seit dem Kauf.")
     else:
-        st.caption("Noch keine Aktien im Depot.")
+        st.caption("Zurzeit ganz in bar." if portfolio.get("rule") == "etf" else "Noch keine Aktien im Depot.")
     if portfolio["pending"]:
         st.markdown("**Offene Kauforders** (werden zur nächsten Eröffnung ausgeführt)")
         st.dataframe(pd.DataFrame([
@@ -2135,10 +2386,12 @@ def start_page_summary() -> dict:
     state = paper_bot.load_state()
     if state and state.get("equity"):
         summary["depots"] = state["equity"][-1]
+        start = common_start(state)
+        summary["depot_start"] = next((row for row in state["equity"] if row["day"] == start), None)
     return summary
 
 
-DEPOT_LABELS = {key: label for key, label in BOT_SERIES.items() if key != "etf"}
+DEPOT_LABELS = {key: label for key, label in BOT_SERIES.items() if key not in BENCHMARKS}
 
 
 def best_depot(depots: dict) -> tuple[str, float]:
@@ -2148,6 +2401,14 @@ def best_depot(depots: dict) -> tuple[str, float]:
         return "noch keine Werte", 100_000.0
     key = max(values, key=values.get)
     return DEPOT_LABELS[key], float(values[key])
+
+
+def best_depot_since(depots: dict, start: dict) -> tuple[str, float]:
+    """Name and return in percent of the best depot since the common start; values alone would favour older depots."""
+    returns = {key: (depots[key] / start[key] - 1) * 100 for key in DEPOT_LABELS
+               if isinstance(depots.get(key), (int, float)) and start.get(key)}
+    key = max(returns, key=returns.get)
+    return DEPOT_LABELS[key], returns[key]
 
 
 def render_start_page(prefs: dict | None) -> None:
@@ -2177,8 +2438,8 @@ def render_start_page(prefs: dict | None) -> None:
     with col3:
         st.markdown("#### 3. Ehrlich prüfen")
         st.markdown(
-            "Fünf **Spieldepots** mit je 100.000 € kaufen nach festen Regeln, vier davon verkaufen per Stop-Loss. "
-            "Ein MSCI-World-ETF ist die Messlatte. Erst nach etwa 12 Monaten zeigt sich, ob sich der Aufwand lohnt."
+            "Zwölf **Spieldepots** mit je 100.000 € handeln nach festen Regeln: acht kaufen Aktien, vier nur einen MSCI-World-ETF. "
+            "Die Messlatte ist, den ETF einfach zu halten. Erst nach etwa 12 Monaten zeigt sich, ob sich der Aufwand lohnt."
         )
 
     st.markdown("---")
@@ -2188,10 +2449,18 @@ def render_start_page(prefs: dict | None) -> None:
         status[0].metric("Datenstand", summary["day"])
         status[1].metric("Aktien mit frischen Daten", f"{summary['fresh']} von {summary['items']}")
         depots = summary.get("depots") or {}
-        best_name, best_value = best_depot(depots)
-        status[2].metric("Bestes Spieldepot", f"{best_value:,.0f} €".replace(",", "."), help=best_name)
-        status[2].caption(best_name)
-        status[3].metric("MSCI World ETF", f"{depots.get('etf', 100_000):,.0f} €".replace(",", "."))
+        start = summary.get("depot_start")
+        if start and depots.get("day", "") > start["day"]:
+            since = f"seit {start['day'][8:10]}.{start['day'][5:7]}."
+            best_name, best_return = best_depot_since(depots, start)
+            status[2].metric(f"Bestes Spieldepot {since}", fmt_pct(best_return, 1, signed=True), help=best_name)
+            status[2].caption(best_name)
+            status[3].metric(f"MSCI World ETF {since}", fmt_pct((depots["etf_new"] / start["etf_new"] - 1) * 100, 1, signed=True))
+        else:
+            best_name, best_value = best_depot(depots)
+            status[2].metric("Bestes Spieldepot", f"{best_value:,.0f} €".replace(",", "."), help=best_name)
+            status[2].caption(best_name)
+            status[3].metric("MSCI World ETF", f"{depots.get('etf', 100_000):,.0f} €".replace(",", "."))
         if summary["top"]:
             st.markdown("**Die 5 Aktien mit dem höchsten Rang-Score**")
             st.dataframe(pd.DataFrame(summary["top"]), use_container_width=True, hide_index=True)
