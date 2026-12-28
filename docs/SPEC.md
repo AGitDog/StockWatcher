@@ -237,3 +237,8 @@ Die Detail-Box für jede Aktie soll strukturiert und aufgeräumt werden, um eine
   - *Status:* Angenommen.
   - *Kontext:* Die Auswertung vom 28.12.2026 fand drei Fehler: Yahoo liefert den Free Cashflow in Bilanzwährung, den Börsenwert in Handelswährung (TSM: 58 % statt rund 2 % Rendite). Der Paper-Bot hätte einen Split als Kurssturz gelesen. Intertek stand trotz festem Übernahmepreis weit oben im Rang-Score.
   - *Entscheidung:* Der Free Cashflow wird in die Währung des Börsenwerts umgerechnet; ohne Wechselkurs gibt es keinen Wert. Gehaltene Positionen werden bei Splits umgerechnet. Kurse mit weniger als 2,5 % Spanne in 30 Handelstagen gelten als Übernahmeziel (`price_pinned`): Der Bot kauft sie nicht und verkauft gehaltene zur nächsten Eröffnung. Der Score selbst bleibt unverändert, die App zeigt einen Hinweis.
+
+- **ADR-015: Regelwerk aus „Agentic-Agile-Prozess“ (28.12.2026):**
+  - *Status:* Angenommen.
+  - *Kontext:* Der PO möchte die erweiterten Regeln und Skills des Projekts „Agentic-Agile-Prozess“ auch hier nutzen.
+  - *Entscheidung:* `AGENTS.md` liegt im Projektordner (vorher `.agents/AGENTS.md`) und folgt der Vorlage; bei Widersprüchen gelten deren Regeln. Neu sind die Release-Phase, die Zweitprüfung durch eine andere KI, die Weiche A/B im Refinement und Übergaben in `docs/team/`. Ein Push auf `main` braucht jetzt das Ja des PO, vorher war er Pflicht vor jedem „fertig“. `CLAUDE.md` bindet die Regeln für Claude ein.

@@ -1,0 +1,23 @@
+# {{Paket}}: {{Thema}}
+
+**Von → An:** {{KI 1}} → {{KI 2}} · **Datum:** {{…}} · **Grundlage:** {{Spec-Abschnitt, Plan-Paket}} · **Zweig/Ordner:** {{…}}
+
+## 1. Auftrag
+- **Ziel:** …
+- **Betroffene Dateien bzw. Teile:** … (am Bestand geprüft am {{Datum}})
+- **Vorgaben und Regeln:** …
+- **Prüfung:** {{Tests / Checkliste}}
+- **Abnahme:** …
+
+## 2. Rückmeldung (von der umsetzenden KI)
+- **Erledigt:** …
+- **Offen:** …
+- **Abweichungen mit Grund:** …
+- **Bitte prüfen:** …
+
+## 3. Review (von der anderen KI)
+| Nr. | Ort | Befund | Schwere | Beschluss |
+|---|---|---|---|---|
+| 1 | … | … | … | behoben / abgelehnt, weil … |
+
+**Ergebnis:** FREIGABE | ABLEHNUNG · **Abgeschlossen:** {{Commit/Version/Datum}}
