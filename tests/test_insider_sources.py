@@ -180,6 +180,36 @@ def test_amf_without_list_is_no_data(monkeypatch):
     assert insider_sources.amf_buy_value_eur(["Capgemini SE"]) is None
 
 
+def _amf_page():
+    response = MagicMock(status_code=200)
+    response.json.return_value = {"result": [{
+        "numero": "1", "dateInformation": "2000-01-01T00:00:00", "societes": [{"raisonSociale": "Capgemini"}],
+        "documents": [{"path": "a.pdf"}]}, {
+        "numero": "2", "dateInformation": date.today().isoformat(), "societes": [{"raisonSociale": "Capgemini"}],
+        "documents": [{"path": "b.pdf"}]}][::-1]}
+    return response
+
+
+@pytest.mark.parametrize("hiccup", [ConnectionError("reset"), MagicMock(status_code=503)])
+def test_amf_list_survives_a_hiccup(monkeypatch, hiccup):
+    fetch = MagicMock(side_effect=[hiccup, _amf_page()])
+    monkeypatch.setattr(insider_sources, "_get", fetch)
+    assert [notice["numero"] for notice in insider_sources.amf_notices()] == ["2"]
+    assert fetch.call_count == 2 and "AMF" not in insider_sources.LOAD_ERRORS
+
+
+@pytest.mark.parametrize("load, source", [
+    (insider_sources.amf_notices, "AMF"), (insider_sources.six_purchases, "SIX"),
+    (insider_sources.tracefour_purchases, "Tracefour"),
+])
+def test_bulk_list_gives_up_after_three_tries_once_per_run(monkeypatch, load, source):
+    fetch = MagicMock(return_value=MagicMock(status_code=503))
+    monkeypatch.setattr(insider_sources, "_get", fetch)
+    assert load() is None and load() is None
+    assert fetch.call_count == 3  # the second stock does not wait for the broken source again
+    assert "HTTP 503" in insider_sources.LOAD_ERRORS[source]
+
+
 # ── Netherlands: AFM ────────────────────────────────────────────────────────
 
 def test_afm_detail_page():

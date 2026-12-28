@@ -70,9 +70,10 @@ def probe_six() -> tuple[bool, str]:
 
 
 def probe_amf() -> tuple[bool, str]:
+    sources._amf_notices.cache_clear()  # a remembered failure would make the second try useless
     notices = sources.amf_notices()
     if not notices:
-        return False, "keine Meldungsliste"
+        return False, f"keine Meldungsliste ({sources.LOAD_ERRORS.get('AMF', 'leere Antwort')})"
     for notice in notices[:5]:
         response = sources._get(sources.AMF_DOCUMENT_URL + notice["path"], timeout=60)
         if response.status_code != 200 or not response.content.startswith(b"%PDF"):

@@ -71,3 +71,14 @@ def test_tracefour_probe_reads_the_live_format(monkeypatch):
     response.json.return_value = {"data": [{"issuer": "renamed field"}]}
     assert not insider_check.probe_tracefour()[0]
     assert "DE" in insider_check.EXPECTED_SOURCES
+
+
+def test_amf_probe_asks_again_after_a_failure(monkeypatch):
+    from unittest.mock import MagicMock
+
+    fetch = MagicMock(return_value=MagicMock(status_code=503))
+    monkeypatch.setattr(insider_check.sources, "_get", fetch)
+    ok, detail = insider_check.probe_amf()
+    assert not ok and "HTTP 503" in detail
+    insider_check.probe_amf()
+    assert fetch.call_count == 6  # not the remembered failure of the first try

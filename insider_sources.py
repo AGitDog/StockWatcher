@@ -41,10 +41,12 @@ AMF_CACHE_PATH = DATA_DIR / "amf_cache.json"
 AFM_CACHE_PATH = DATA_DIR / "afm_cache.json"
 INSIDER_WINDOW_DAYS = 90
 REQUEST_PAUSE_SECONDS = 0.3  # be polite to the regulators' servers
+BULK_RETRY_PAUSES = (5, 15)  # seconds before the second and third try of a bulk list
 USER_AGENT = "Mozilla/5.0 (compatible; StockWatcher research script)"
 _BULK_LOCK = threading.Lock()  # the nightly run fetches stocks in threads; bulk lists load once
 _CACHE_LOCK = threading.Lock()  # guards the on-disk caches of parsed notices
 _DISK_CACHES: dict[str, dict] = {}
+LOAD_ERRORS: dict[str, str] = {}  # why the last load of a bulk list failed, for the weekly check
 
 SIX_URL = "https://www.ser-ag.com/sheldon/management_transactions/v1/overview.json"
 AMF_LIST_URL = "https://bdif.amf-france.org/back/api/v1/informations"
@@ -125,6 +127,30 @@ def _get(url: str, **kwargs: Any) -> requests.Response:
     time.sleep(REQUEST_PAUSE_SECONDS)
     headers = {"User-Agent": USER_AGENT, **kwargs.pop("headers", {})}
     return requests.get(url, headers=headers, timeout=kwargs.pop("timeout", 30), **kwargs)
+
+
+def _load_bulk(source: str, load: Callable[[], Any]) -> Any | None:
+    """Load a bulk list with up to three tries; None when all fail.
+
+    The callers cache the result for the whole run, so without the retries a single network
+    hiccup would cost every stock of that market its insider data.
+    """
+    for pause in (*BULK_RETRY_PAUSES, None):
+        try:
+            result = load()
+            LOAD_ERRORS.pop(source, None)
+            return result
+        except Exception as exc:
+            LOAD_ERRORS[source] = f"{type(exc).__name__}: {str(exc)[:200]}"
+        if pause is not None:
+            time.sleep(pause)
+    return None
+
+
+def _json(response: requests.Response) -> Any:
+    if response.status_code != 200:
+        raise ValueError(f"HTTP {response.status_code}")
+    return response.json()
 
 
 @lru_cache(maxsize=16)
@@ -300,16 +326,13 @@ def tracefour_purchases() -> dict[str, list[tuple[date, float]]] | None:
 
 @lru_cache(maxsize=1)
 def _tracefour_purchases() -> dict[str, list[tuple[date, float]]] | None:
-    try:
-        response = _get(TRACEFOUR_DE_URL, headers={"Accept": "application/json"})
-        if response.status_code != 200:
-            return None
-        rows = response.json().get("data")
-    except Exception:
-        return None
-    if not isinstance(rows, list) or not rows:
-        return None  # an empty feed means a broken source, not a quiet quarter
-    return parse_tracefour_filings(rows)
+    def load() -> dict[str, list[tuple[date, float]]]:
+        rows = _json(_get(TRACEFOUR_DE_URL, headers={"Accept": "application/json"})).get("data")
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("leere Liste")  # a broken source, not a quiet quarter
+        return parse_tracefour_filings(rows)
+
+    return _load_bulk("Tracefour", load)
 
 
 def tracefour_buy_value_eur(company_names: list[object], today: date | None = None) -> float | None:
@@ -371,20 +394,18 @@ def six_purchases(days: int = INSIDER_WINDOW_DAYS + 10) -> dict[str, list[tuple[
 @lru_cache(maxsize=1)
 def _six_purchases(days: int) -> dict[str, list[tuple[date, float]]] | None:
     start = (date.today() - timedelta(days=days)).strftime("%Y%m%d")
-    items: list[dict] = []
-    try:
+
+    def load() -> dict[str, list[tuple[date, float]]]:
+        items: list[dict] = []
         for page in range(10):
-            response = _get(SIX_URL, params={"fromDate": start, "pageSize": 3000, "pageNumber": page}, timeout=60)
-            if response.status_code != 200:
-                return None
-            data = response.json()
+            data = _json(_get(SIX_URL, params={"fromDate": start, "pageSize": 3000, "pageNumber": page}, timeout=60))
             batch = data.get("itemList") or []
             items.extend(batch)
             if not batch or len(items) >= int(data.get("totalCount") or 0):
                 break
-    except Exception:
-        return None
-    return parse_six_items(items)
+        return parse_six_items(items)
+
+    return _load_bulk("SIX", load)
 
 
 def six_buy_value_chf(company_names: list[object], today: date | None = None) -> float | None:
@@ -471,13 +492,12 @@ def amf_notices(days: int = INSIDER_WINDOW_DAYS + 10) -> list[dict] | None:
 @lru_cache(maxsize=1)
 def _amf_notices(days: int) -> list[dict] | None:
     cutoff = (date.today() - timedelta(days=days)).isoformat()
-    notices: list[dict] = []
-    try:
+
+    def load() -> list[dict]:
+        notices: list[dict] = []
         for start in range(0, 5000, 200):
             response = _get(AMF_LIST_URL, params={"TypesInformation": "DD", "From": start, "Size": 200}, timeout=60)
-            if response.status_code != 200:
-                return None
-            results = response.json().get("result") or []
+            results = _json(response).get("result") or []
             for result in results:
                 documents = [doc for doc in result.get("documents") or [] if str(doc.get("path", "")).endswith(".pdf")]
                 issuers = [s.get("raisonSociale") for s in result.get("societes") or [] if s.get("raisonSociale")]
@@ -486,9 +506,9 @@ def _amf_notices(days: int) -> list[dict] | None:
                                     "date": str(result.get("dateInformation", ""))[:10]})
             if not results or str(results[-1].get("dateInformation", ""))[:10] < cutoff:
                 break
-    except Exception:
-        return None
-    return [notice for notice in notices if notice["date"] >= cutoff]
+        return [notice for notice in notices if notice["date"] >= cutoff]
+
+    return _load_bulk("AMF", load)
 
 
 def _pdf_text(content: bytes) -> str:

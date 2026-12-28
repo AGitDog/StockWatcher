@@ -53,6 +53,8 @@ def _offline_insider_sources(monkeypatch):
     monkeypatch.setattr(insider_sources, "_get", blocked)
     monkeypatch.setattr(insider_sources, "usd_per_unit", fake_rate)
     monkeypatch.setattr(insider_sources, "REQUEST_PAUSE_SECONDS", 0)
+    monkeypatch.setattr(insider_sources, "BULK_RETRY_PAUSES", (0, 0))
+    insider_sources.LOAD_ERRORS.clear()
     insider_sources._six_purchases.cache_clear()
     insider_sources._tracefour_purchases.cache_clear()
     insider_sources._amf_notices.cache_clear()
