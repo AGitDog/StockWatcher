@@ -10,7 +10,7 @@
 - Tests: `tests/test_sprint14_depots.py` neu. In `tests/test_paper_bot.py` erwarten fünf Tests jetzt die Spanne statt der Gebühr.
 
 ## Prüfungen
-- Alle Tests ohne Fehler (Zahl im Commit-Text).
+- Alle Tests ohne Fehler: 546 bestanden, 23 Live-Tests übersprungen.
 - Alle Handelstage seit 06.11.2026 mit echten Daten an einer Kopie nachgespielt: kein negatives Konto, nie mehr als 20 Aktien, keine Firma doppelt.
 - Umstellung an einer Kopie des echten `state.json`: Buchungen und Verlauf der alten Depots unverändert, nur `config` geändert. Die 20 Aktien je Puffer-Depot halten die Branchengrenze ein.
 - Zweiter Lauf mit denselben Daten: keine Änderung. Mit neu geladenen Wechselkursen ändert sich nur die Bewertung.
@@ -29,3 +29,7 @@
 | Code 4 | **FREIGABE** | keine Befunde |
 
 **Bekannte Grenze:** Listet Yahoo für dieselbe Aktie gleichzeitig einen Spin-off und einen noch nicht vollzogenen Split, kann die Umrechnung falsch sein. Das galt schon vorher und ist sehr selten.
+
+## Veröffentlichung
+- 28.12.2026: Der PO gab das Hochladen im Chat frei. Vorher Stand geholt und Tests erneut gelaufen (546 bestanden, 23 Live-Tests übersprungen). Push `a7a70e6` auf `main`, Ankunft geprüft.
+- Offen: Kontrolle des ersten Nachtlaufs mit dem neuen Code. Die Online-Seite wurde nicht geöffnet.

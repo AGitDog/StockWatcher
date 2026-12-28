@@ -1,6 +1,6 @@
 # Sprint 14: Umsetzungsplan
 
-**Stand:** 28.12.2026. Der PO hat Planning, Umsetzung und Commit in einem Zug beauftragt, die Halt-Punkte entfallen deshalb für diesen Sprint. Umsetzung: Claude. Prüfung je Paket: Antigravity (nur Text, unter 20 KB).
+**Stand:** 28.12.2026, alle sechs Pakete erledigt und veröffentlicht (Commit `a7a70e6`). Der PO hat Planning, Umsetzung und Commit in einem Zug beauftragt, die Halt-Punkte entfallen deshalb für diesen Sprint. Umsetzung: Claude. Prüfung: Antigravity (nur Text, unter 20 KB), geplant je Paket, tatsächlich nach Themen geteilt.
 
 | Nr. | Paket | Dateien | Fertig, wenn |
 |---|---|---|---|

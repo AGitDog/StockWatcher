@@ -1,6 +1,6 @@
 # Sprint 14: Spieldepots mit Kursspanne, drei Puffer-Depots, vier ETF-Depots und fairer Maßstab
 
-**Status:** umgesetzt und eingecheckt am 28.12.2026, noch nicht veröffentlicht. Der PO hat Planning, Umsetzung und Commit in einem Zug beauftragt.
+**Status:** veröffentlicht am 28.12.2026 (Commit `a7a70e6` auf `main`). Offen: Kontrolle des ersten Nachtlaufs, Bilanz am 31.03.2027, Retro.
 
 ## 0. Verbindliche Entscheidungen
 
@@ -90,19 +90,21 @@
 | Doppelte Firmen in alten Depots bereinigen | Alte Regeln bleiben unverändert; ein Rang-Depot hält ASML zweimal | Etwas mehr Klumpenrisiko dort |
 
 ### 0.5 Abnahme
-- [ ] Kauf und Verkauf zum selben Kurs kosten in New York und Frankfurt 0,2 %, in Tokio und Toronto 0,6 %, in London 0,2 % plus 0,5 % Stempelsteuer (Toleranz 0,01 Prozentpunkte). Sonst fällt nichts an, auch nicht beim Stop.
-- [ ] Erster Lauf mit einer Kopie des echten Zustands: Bisherige Buchungen, Kaufkurse und Verlaufswerte der alten Depots unverändert, der normale Tageslauf kommt nur hinzu. Ein zweiter Lauf am selben Tag ändert nichts mehr.
-- [ ] Die drei neuen Depots bestellen am ersten Tag je 20 Aktien, höchstens 5 je Branche, keine Firma doppelt, keine Indizes, keine Übernahmeziele.
-- [ ] Zu teures Tokio-Paket: Die nächste Aktie rückt nach, keine Bestellung in Endlosschleife. Fehlender Kurs: Order verfällt nach 7 Tagen.
-- [ ] Platz 50 wird gehalten, Platz 51 zur nächsten Eröffnung verkauft und im folgenden Lauf ersetzt.
-- [ ] Bei 89 % frischen Daten keine neuen Orders und keine Verkäufe nach Rang, bei 90 % schon. Dasselbe gilt bei Qualität und „Beide Scores“ für die Abdeckung mit Rang-Scores. Eine einzelne Aktie ohne frische Daten wird gehalten.
-- [ ] Ist ASML.AS im Depot, wird ASML nicht gekauft. MRK und MRK.DE dürfen beide gehalten werden.
-- [ ] Der Listen-Durchschnitt bleibt bei einem Split gleich, enthält einen echten Kurssturz und springt an einem US-Feiertag nicht.
-- [ ] ETF-Depots: Absturzbremse und Gewinnmitnahme lösen genau an ihrer Grenze aus und knapp davor nicht. Die beiden Linien lösen genau auf der Linie nicht aus, knapp daneben schon. Gehandelt wird erst zur nächsten Eröffnung, danach ist das Depot ganz investiert oder ganz in bar. Ein doppelter Lauf handelt nicht doppelt, ein ausgefallener nicht rückwirkend, seine Schlusskurse zählen aber für Hoch und Tief. Ein Split löst kein Signal aus, weder investiert noch in bar.
-- [ ] 10-Monats-Linie: Auswertung erst mit dem ersten Kurs des neuen Monats und nur einmal je Monat. Zu kurze Kursgeschichte: kein Signal. Eine ETF-Order bleibt auch nach mehr als 7 Tagen offen und verhindert eine zweite.
-- [ ] Ein ETF-Depot, das am ersten Tag kauft und noch kein Signal hatte, hat genau dieselbe Rendite wie der ETF im gemeinsamen Vergleich.
-- [ ] App: zwölf Depots in zwei Gruppen mit größtem Rückgang, Zustand der ETF-Depots, Datum der Kostenumstellung und Hinweis zum Bargeld nach Gewinnmitnahme, dazu Regeln, Spanne und beiden Maßstäben, Vergleich ab gemeinsamem Start, „Sonderregel noch nicht aktiv“ bei Kaufpause und Score-Ausstieg, solange zutreffend. Hilfe und README nennen dieselben Regeln. Alle Seiten öffnen mit altem und neuem Zustand.
-- [ ] Alle Prüfungen und die Störfall-Liste aus der `AGENTS.md` erfüllt, Zweitprüfung je Paket erfolgt.
+Geprüft am 28.12.2026 mit Tests und an Kopien echter Daten, Belege in Abschnitt 4. Der erste echte Nachtlauf steht noch aus.
+
+- [x] Kauf und Verkauf zum selben Kurs kosten in New York und Frankfurt 0,2 %, in Tokio und Toronto 0,6 %, in London 0,2 % plus 0,5 % Stempelsteuer (Toleranz 0,01 Prozentpunkte). Sonst fällt nichts an, auch nicht beim Stop.
+- [x] Erster Lauf mit einer Kopie des echten Zustands: Bisherige Buchungen, Kaufkurse und Verlaufswerte der alten Depots unverändert, der normale Tageslauf kommt nur hinzu. Ein zweiter Lauf am selben Tag ändert nichts mehr.
+- [x] Die drei neuen Depots bestellen am ersten Tag je 20 Aktien, höchstens 5 je Branche, keine Firma doppelt, keine Indizes, keine Übernahmeziele.
+- [x] Zu teures Tokio-Paket: Die nächste Aktie rückt nach, keine Bestellung in Endlosschleife. Fehlender Kurs: Order verfällt nach 7 Tagen.
+- [x] Platz 50 wird gehalten, Platz 51 zur nächsten Eröffnung verkauft und im folgenden Lauf ersetzt.
+- [x] Bei 89 % frischen Daten keine neuen Orders und keine Verkäufe nach Rang, bei 90 % schon. Dasselbe gilt bei Qualität und „Beide Scores“ für die Abdeckung mit Rang-Scores. Eine einzelne Aktie ohne frische Daten wird gehalten.
+- [x] Ist ASML.AS im Depot, wird ASML nicht gekauft. MRK und MRK.DE dürfen beide gehalten werden.
+- [x] Der Listen-Durchschnitt bleibt bei einem Split gleich, enthält einen echten Kurssturz und springt an einem US-Feiertag nicht.
+- [x] ETF-Depots: Absturzbremse und Gewinnmitnahme lösen genau an ihrer Grenze aus und knapp davor nicht. Die beiden Linien lösen genau auf der Linie nicht aus, knapp daneben schon. Gehandelt wird erst zur nächsten Eröffnung, danach ist das Depot ganz investiert oder ganz in bar. Ein doppelter Lauf handelt nicht doppelt, ein ausgefallener nicht rückwirkend, seine Schlusskurse zählen aber für Hoch und Tief. Ein Split löst kein Signal aus, weder investiert noch in bar.
+- [x] 10-Monats-Linie: Auswertung erst mit dem ersten Kurs des neuen Monats und nur einmal je Monat. Zu kurze Kursgeschichte: kein Signal. Eine ETF-Order bleibt auch nach mehr als 7 Tagen offen und verhindert eine zweite.
+- [x] Ein ETF-Depot, das am ersten Tag kauft und noch kein Signal hatte, hat genau dieselbe Rendite wie der ETF im gemeinsamen Vergleich.
+- [x] App: zwölf Depots in zwei Gruppen mit größtem Rückgang, Zustand der ETF-Depots, Datum der Kostenumstellung und Hinweis zum Bargeld nach Gewinnmitnahme, dazu Regeln, Spanne und beiden Maßstäben, Vergleich ab gemeinsamem Start, „Sonderregel noch nicht aktiv“ bei Kaufpause und Score-Ausstieg, solange zutreffend. Hilfe und README nennen dieselben Regeln. Alle Seiten öffnen mit altem und neuem Zustand.
+- [x] Alle Prüfungen und die Störfall-Liste aus der `AGENTS.md` erfüllt, Zweitprüfung erfolgt (abweichend nach Themen statt je Paket, siehe Abschnitt 4).
 
 ## 1. Refinement-Entscheidungen (PO, 28.12.2026)
 1. Kosten → Ordergebühr 0 €, Kursspanne direkt einrechnen, keine zweite Zahl.
@@ -175,6 +177,39 @@ Alle MUSS-Punkte und der Umschlag (SOLL) sind umgesetzt. Der Zufallsvergleich (K
 - Im Listen-Durchschnitt dieser Rückschau fehlt die Split-Umrechnung, weil alte Tagesdaten sie noch nicht enthalten. Der Fehler ist klein (eine von rund 1.350 Aktien).
 
 ## 4. Review und Abschluss
+
+**Ablauf am 28.12.2026:**
+1. Refinement mit dem PO, dabei auf seinen Wunsch vier ETF-Depots ergänzt.
+2. Der PO beauftragte Planning, Umsetzung, Tests und Commit in einem Zug. Die Halt-Punkte nach Spec und Plan entfielen dadurch. Eine eigene Review-Sitzung mit dem PO gab es nicht, er bekam die Ergebnisse im Chat.
+3. Nach dem Bericht gab der PO das Hochladen frei. Push auf `main`, danach geprüft: lokaler und entfernter Stand gleich.
+
+**Belege zur Abnahme:**
+
+| Kriterium | Beleg |
+|---|---|
+| Kosten je Börse | Test für acht Aktien aus USA, Europa, London, Tokio, Toronto, Indien und Australien |
+| Alter Zustand bleibt erhalten, zweiter Lauf ändert nichts | Test mit dem echten `state.json`, dazu ein Lauf an einer Kopie mit echten Kursen |
+| Puffer-Depots: 20 Aktien, Branchengrenze, doppelte Firmen, Platz 50/51, 90 %, Tokio, 7 Tage | je eigener Test; Grenzen für Aktienzahl und doppelte Firmen zusätzlich an jedem nachgespielten Tag |
+| ETF-Depots: Grenzwerte, Feiertag, ausgefallener und doppelter Lauf, Monatswechsel, lange offene Order, Splits | je eigener Test |
+| ETF-Depot ohne Signal gleicht dem ETF | Test, dazu gleiche Werte in der Nachrechnung |
+| Listen-Durchschnitt: Split, Absturz, Tag ohne Kurs, Monatswechsel | je eigener Test, Split zusätzlich am echten Fall SNDK (1:8) |
+| App mit altem und neuem Zustand | alle fünf Seiten und jedes Depot automatisch geöffnet, ohne Fehler |
+| App: Inhalte | Tests für gemeinsamen Vergleich, größten Rückgang, Umschlag, Gruppen, Zustand der ETF-Depots, Regeln, Spanne, Datum der Umstellung und „Sonderregel noch nicht aktiv“. Hilfe und README nur beim Schreiben mit den Regeln abgeglichen |
+| Störfall: Yahoo ohne Daten, Kurs 0, fehlender Wechselkurs | Tests für 90-%-Regel, Nullkurs und fehlenden Wechselkurs |
+| Störfall: Nachtlauf doppelt oder ausgefallen | Tests für beide Fälle |
+| Störfall: alter Zustand, alte Snapshots | Umstellung an der Kopie, alle Snapshots seit 06.11. nachgespielt |
+| Störfall: Split, Übernahme, Feiertag | je eigener Test |
+| Störfall: Quelle antwortet nicht | keine neue Datenquelle, bestehende Tests unverändert bestanden |
+| Alle Tests | 546 bestanden, 23 Live-Tests übersprungen (laufen nur mit `--live`) |
+| Zweitprüfung | Antigravity: Spec und Plan FREIGABE, Code nach drei Ablehnungen FREIGABE. Statt je Paket wurde der Code nach Themen geteilt geprüft, der Umbau der App in einer Runde |
+
+**Nicht geprüft:** die Online-Seite nach dem Hochladen und das Aussehen der App im Browser. Der erste Nachtlauf mit dem neuen Code war beim Schreiben noch nicht gelaufen.
+
+**Offene Punkte:**
+- [ ] Ersten Nachtlauf kontrollieren: sieben neue Depots angelegt, je 20 Kauforders in den Puffer-Depots, Orders der ETF-Depots, `config` umgestellt, alte Buchungen gleich.
+- [ ] Umschlag des Punkte-Depots mit Puffer beobachten.
+- [ ] Bilanz am 31.03.2027, der PO entscheidet je Depot.
+- [ ] Retro auf Kommando des PO.
 
 ## 5. Retro
 Eigene Datei `SPRINT_14_RETRO.md`.
