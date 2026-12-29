@@ -4917,5 +4917,187 @@
     "volume": 50000.0
    }
   ]
+ },
+ "2026DD1168186": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-22",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 127.2269,
+    "volume": 2350.0
+   }
+  ]
+ },
+ "2026DD1168190": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-24",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 0.0,
+    "volume": 0.0
+   }
+  ]
+ },
+ "2026DD1168195": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-24",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 0.0,
+    "volume": 33700.0
+   }
+  ]
+ },
+ "2026DD1168196": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-23",
+    "instrument": "action",
+    "nature": "present d'usage",
+    "options": false,
+    "price": 0.0,
+    "volume": 400.0
+   }
+  ]
+ },
+ "2026DD1168203": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-23",
+    "instrument": "action",
+    "nature": "present d'usage",
+    "options": false,
+    "price": 0.0,
+    "volume": 50.0
+   }
+  ]
+ },
+ "2026DD1168204": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-23",
+    "instrument": "action",
+    "nature": "present d'usage",
+    "options": false,
+    "price": 0.0,
+    "volume": 50.0
+   }
+  ]
+ },
+ "2026DD1168205": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-23",
+    "instrument": "action",
+    "nature": "present d'usage",
+    "options": false,
+    "price": 0.0,
+    "volume": 50.0
+   }
+  ]
+ },
+ "2026DD1168249": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-23",
+    "instrument": "action",
+    "nature": "nantissement d'actions",
+    "options": false,
+    "price": 0.0,
+    "volume": 60000.0
+   }
+  ]
+ },
+ "2026DD1168250": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-23",
+    "instrument": "action",
+    "nature": "acquisition",
+    "options": false,
+    "price": 157.75,
+    "volume": 290.0
+   }
+  ]
+ },
+ "2026DD1168297": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-28",
+    "instrument": "action",
+    "nature": "present d'usage",
+    "options": true,
+    "price": 0.0,
+    "volume": 200.0
+   }
+  ]
+ },
+ "2026DD1168329": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-28",
+    "instrument": "action",
+    "nature": "cession",
+    "options": false,
+    "price": 50.0663,
+    "volume": 50000.0
+   }
+  ]
+ },
+ "2026DD1168339": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-28",
+    "instrument": "option d'achat",
+    "nature": "exercice",
+    "options": true,
+    "price": 31.081,
+    "volume": 10000.0
+   }
+  ]
+ },
+ "2026DD1168340": {
+  "date": "2026-12-29",
+  "transactions": [
+   {
+    "currency": "euro",
+    "date": "2026-12-28",
+    "instrument": "action",
+    "nature": "cession",
+    "options": true,
+    "price": 48.3062,
+    "volume": 10000.0
+   }
+  ]
  }
 }
