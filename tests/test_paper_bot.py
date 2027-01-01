@@ -204,12 +204,10 @@ def test_app_bot_rows():
     assert rows[0]["Stop-Regel"] == "10 % unter Hoch"  # +31 % > +25 %
     assert rows[0]["Stop-Kurs"] == pytest.approx(117.9)
     assert rows[0]["Punkte-Score beim Kauf"] == 62
-    trades = app.build_bot_trade_rows(state["portfolios"]["bot"])
-    assert trades[0]["Art"] == "Verkauf" and trades[0]["Symbol"] == "ALV.DE"  # newest first
+    trades = app.depot_actions(state, "bot", state["config"])
+    assert trades[0]["side"] == "Verkauf" and trades[0]["symbol"] == "ALV.DE"  # newest first
     no_stop = app.build_bot_position_rows(state["portfolios"]["points_monthly"], state["config"])
     assert "Stop-Kurs" not in no_stop[0] and len(no_stop) == 2
-    frame = app.build_bot_equity_frame(state)
-    assert list(frame.columns) == list(app.BOT_SERIES.values())
 
 
 def test_bot_tab_renders(tmp_path, monkeypatch):
@@ -240,9 +238,9 @@ def test_bot_tab_renders(tmp_path, monkeypatch):
     assert not at.exception
     import app
     assert any("Trades" in s.value for s in at.subheader)
-    assert len(at.metric) == 3  # value, stocks, cash of the chosen depot
-    tables = [frame.value for frame in at.dataframe]
-    assert list(tables[0]["Depot"]) == list(app.BOT_SERIES.values())  # what each depot does, first
+    page = " ".join(block.value for block in at.markdown)
+    for key, label in app.BOT_SERIES.items():
+        assert (f"<b>{label}</b>" in page) == (key != "basket"), label  # every depot has its own line, also the plain ETF
 
 
 def _ranked(symbol, score, **extra):
@@ -457,15 +455,13 @@ def test_depot_rules_name_every_depot_and_its_difference():
 def test_depot_status_measures_each_depot_from_its_own_start_against_the_etf():
     import app
 
-    rows = {row["Depot"]: row for row in app.build_depot_status_rows(_equity_state())}
-    late = rows["Rang-Score mit Kaufpause"]
-    assert late["Seit"] == "11.11." and late["Seit Start"] == "-3,0 %"
-    assert late["ETF im selben Zeitraum"] == "+1,0 %" and late["Vorsprung"] == "-4,0 Pkt."
-    assert rows["Rang-Score beste 2 %"]["ETF im selben Zeitraum"] == "+3,0 %"
-    assert rows["MSCI World ETF"]["Vorsprung"] == "–"
-    assert rows["Punkte-Score monatlich neu"]["Vorsprung"] == "-3,5 Pkt."
-    assert app._stock_count({"positions": [1, 2], "pending": [3]}) == "2 + 1 Order"
-    assert app._stock_count({"positions": [1], "pending": []}) == "1"
+    rows = {row["key"]: row for row in app.build_depot_rows(_equity_state())}
+    late = rows["rank_regime"]
+    assert late["since"] == "2026-11-11" and late["own"] == pytest.approx(-3.0)
+    assert late["etf"] == pytest.approx(1.0) and late["gap"] == -4.0
+    assert rows["rank"]["etf"] == pytest.approx(3.02)
+    assert rows["etf"]["gap"] == 0.0
+    assert rows["points_monthly"]["gap"] == -3.5
 
 
 def test_comparisons_use_the_common_period_and_say_when_a_rule_never_fired():
@@ -486,9 +482,9 @@ def test_trade_reasons_and_orders_name_the_right_score():
     import app
 
     pf = {"rule": "rank", "trades": [{"side": "Kauf", "reason": "Score 85.6", "day": "2026-11-12", "symbol": "EXEL"}]}
-    assert app.build_bot_trade_rows(pf)[0]["Grund"] == "Rang-Score 85,6"
+    assert app.trade_reason(pf["trades"][0], pf, bot.DEFAULT_CONFIG) == "Rang-Score 85,6. Gekauft werden die besten 2 % des Tages."
     pf = {"rule": "threshold", "trades": [{"side": "Kauf", "reason": "Score 62", "day": "2026-11-12", "symbol": "SAP.DE"}]}
-    assert app.build_bot_trade_rows(pf)[0]["Grund"] == "Punkte-Score 62"
+    assert app.trade_reason(pf["trades"][0], pf, bot.DEFAULT_CONFIG) == "Punkte-Score 62. Gekauft wird ab 60 Punkten."
 
 
 def test_depot_status_line_explains_the_special_rule():

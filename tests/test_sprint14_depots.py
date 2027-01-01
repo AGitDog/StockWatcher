@@ -561,32 +561,29 @@ def _app_state():
     return state
 
 
-def test_common_comparison_covers_the_same_days_for_all_depots():
+def test_key_figures_cover_every_depot_since_its_own_start():
     import app
 
     state = _app_state()
     state["portfolios"]["bot"]["trades"] = [{"side": "Verkauf", "day": "2026-11-03", "value_eur": 9e9, "symbol": "X"},
                                             {"side": "Verkauf", "day": "2026-11-05", "value_eur": 10_337.5, "symbol": "X"}]
-    rows = {row["Depot"]: row for row in app.build_common_comparison_rows(state)}
-    assert list(rows) == list(app.BOT_SERIES.values())
+    rows = {row["Depot"]: row for row in app.build_key_figure_rows(state)}
+    assert set(rows) == {label for key, label in app.BOT_SERIES.items() if key != "basket"}
     points = rows["Punkte-Score ab 60"]
-    assert points["Rendite"] == "+4,5 %" and points["Abstand zum ETF"] == "+2,5 Pkt."
-    assert points["Größter Rückgang"] == "-10,0 %" and points["Umschlag"] == "10 %"  # sales before the start do not count
-    assert rows["MSCI World ETF"]["Rendite"] == "+2,0 %" and rows["MSCI World ETF"]["Gruppe"] == "Maßstab"
-    assert rows["ETF mit Absturzbremse"]["Gruppe"] == "Nur ETF" and rows["ETF mit Absturzbremse"]["Bestand"] == "in bar"
-    assert rows["Rang-Score mit Kaufpause"]["Hinweis"] == "Sonderregel noch nicht aktiv"
-    state["portfolios"]["rank_regime"]["paused_days"] = 1
-    assert {r["Depot"]: r for r in app.build_common_comparison_rows(state)}["Rang-Score mit Kaufpause"]["Hinweis"] == ""
+    assert points["Seit Start"] == "+4,5 %" and points["Größter Rückgang"] == "-10,0 %"
+    assert points["Umschlag"] == "10 %"  # a sale on the first day does not count
+    assert points["Abstand zur Aktienliste"] == "–"  # older than the average of the list
+    young = rows["Punkte-Score mit Puffer"]
+    assert young["Abstand zur Aktienliste"] == "0,0" and young["Seit Start"] == "+2,0 %"
 
 
 def test_new_depots_show_only_one_etf_return_for_the_same_days():
     import app
 
     state = _app_state()
-    common = {row["Depot"]: row for row in app.build_common_comparison_rows(state)}
-    own = {row["Depot"]: row for row in app.build_depot_status_rows(state)}
-    assert own["Punkte-Score mit Puffer"]["ETF im selben Zeitraum"] == common["MSCI World ETF"]["Rendite"]
-    assert own["Punkte-Score ab 60"]["ETF im selben Zeitraum"] == "+7,1 %"  # older start, older series
+    rows = {row["key"]: row for row in app.build_depot_rows(state)}
+    assert rows["points_buffer"]["etf"] == pytest.approx(2.0)  # the ETF that pays the spread
+    assert rows["bot"]["etf"] == pytest.approx(7.1)  # older start, older series
 
 
 def test_rules_name_the_costs_and_the_day_of_the_change():
@@ -604,11 +601,11 @@ def test_etf_status_lines_tell_state_order_and_limit():
 
     pf = _etf_depot("profit")
     _walk(pf, [(100, 100), (100, 101)])
-    assert app._etf_state(pf) == "investiert" and "ab 105,00 €" in app._etf_status_line(pf, CFG)
+    assert "**Investiert**" in app._etf_status_line(pf, CFG) and "ab 105,00 €" in app._etf_status_line(pf, CFG)
     _walk(pf, [(100, 100), (100, 101), (101, 106)], runs={2})
-    assert app._etf_state(pf) == "investiert, Verkauf bestellt" and "Verkauf bestellt" in app._etf_status_line(pf, CFG)
+    assert "Verkauf bestellt" in app._etf_status_line(pf, CFG)
     _walk(pf, [(100, 100), (100, 101), (101, 106), (106, 107)], runs={3})
-    assert app._etf_state(pf) == "in bar" and "bis 103,79 €" in app._etf_status_line(pf, CFG)
+    assert "bis 103,79 €" in app._etf_status_line(pf, CFG)
 
 
 def test_line_depot_that_starts_in_cash_is_measured_from_the_start():
@@ -616,21 +613,13 @@ def test_line_depot_that_starts_in_cash_is_measured_from_the_start():
 
     state = _app_state()
     depot = state["portfolios"]["etf_days"]
-    assert app._depot_note(state, "etf_days") == "Noch kein Ausstieg"
+    assert app._rule_never_fired(state, "etf_days")
     _walk(depot, _flat(200, 90.0), start="2026-01-26", runs={199})  # below its line: stays out
-    assert depot["trades"] == [] and app._depot_note(state, "etf_days") == ""
+    assert depot["trades"] == [] and not app._rule_never_fired(state, "etf_days")
     _walk(depot, _flat(200, 90.0) + [(120, 120), (121, 121)], start="2026-01-26", runs={200})
-    assert depot["order"]["side"] == "Kauf" and app._depot_note(state, "etf_days") == ""  # still measured once it buys
+    assert depot["order"]["side"] == "Kauf" and not app._rule_never_fired(state, "etf_days")  # still measured once it buys
     _walk(depot, _flat(200, 90.0) + [(120, 120), (121, 121)], start="2026-01-26", runs={201})
-    assert depot["positions"] and app._depot_note(state, "etf_days") == ""
-
-
-def test_start_page_names_the_best_depot_of_the_common_period():
-    import app
-
-    state = _app_state()
-    last, start = state["equity"][-1], state["equity"][1]
-    assert app.best_depot_since(last, start) == ("Punkte-Score ab 60", pytest.approx(4.5))
+    assert depot["positions"] and not app._rule_never_fired(state, "etf_days")
 
 
 @pytest.mark.parametrize("kind", ["old", "new"])
@@ -655,8 +644,8 @@ def test_trades_page_opens_with_old_and_new_state_and_every_depot(kind, tmp_path
     at = AppTest.from_string("import app\napp.render_bot_tab()\n", default_timeout=60)
     at.run()
     assert not at.exception
-    options = at.radio(key="bot_depot_choice").options
-    assert len(options) == (5 if kind == "old" else 12)
-    for option in options:
-        at.radio(key="bot_depot_choice").set_value(option).run()
+    page = " ".join(block.value for block in at.markdown)
+    assert page.count('<details class="sw-depot">') == (5 if kind == "old" else 12) and page.count('<details class="sw-base">') == 1
+    for option in at.multiselect(key="bot_gap_choice").options:
+        at.multiselect(key="bot_gap_choice").set_value([option]).run()
         assert not at.exception, option

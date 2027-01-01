@@ -13,7 +13,7 @@ def test_points_overview_follows_the_code():
 
 def test_help_is_split_into_tabs_and_lists_all_sources():
     text = _rendered_help_text("render_help_tab")
-    for term in ("Die Seiten", "Tracefour", "SIX", "AMF", "AFM", "Finnhub", "Stop-Loss", "MSCI World ETF"):
+    for term in ("Die Seiten", "Tracefour", "SIX", "AMF", "AFM", "Finnhub", "Stop-Loss", "ETF kaufen und halten"):
         assert term in text, term
     assert "FRED" not in text  # only fed the removed macro overlay
     assert "Die drei Tabs" not in text  # the app has five pages
@@ -25,18 +25,13 @@ def test_insider_help_names_every_routed_market():
         assert country in countries
 
 
-def test_best_depot_names_the_winner():
-    assert app.best_depot({"day": "2026-11-10", "etf": 101500.0, "bot": 100629.3, "no_stop": 100100.0, "rank": 100492.2}) == ("Punkte-Score ab 60", 100629.3)
-    assert app.best_depot({}) == ("noch keine Werte", 100_000.0)
-
-
 def test_start_page_text_is_current():
     from pathlib import Path
 
     source = (Path(app.__file__)).read_text(encoding="utf-8")
     start = source[source.index("def render_start_page"):source.index("def render_app")]
     assert "die ältere Methode" not in start and "1.375" not in start
-    assert "Zwölf **Spieldepots**" in start and "vier nur einen MSCI-World-ETF" in start
+    assert "Dreizehn **Spieldepots**" in start and "vier handeln einen MSCI-World-ETF" in start
 
 
 def test_bot_chart_labels_name_the_scores():

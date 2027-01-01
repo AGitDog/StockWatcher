@@ -93,7 +93,7 @@ Die App bietet zusätzlich eine Alert-Funktion für:
 Die Anwendung gliedert sich in 3 fokussierte Tabs:
 - **🏠 Start:** erklärt das System und zeigt Datenstand, Spieldepots und die besten Aktien.
 - **📊 Marktbeobachtung:** Rangliste nach Rang-Score und Punkte-Score, Detailansicht je Aktie, Score-Verlauf.
-- **💼 Trades:** zwölf Spieldepots mit Spielgeld gegen einen MSCI-World-ETF und den Durchschnitt der Aktienliste. Acht kaufen Aktien (Stop-Loss, Kaufpause unter der 200-Tage-Linie, Score-Ausstieg, monatlich neu, drei Depots mit Puffer: Verkauf erst außerhalb der besten 50). Vier handeln nur den ETF (Absturzbremse, Gewinnmitnahme, 10-Monats-Linie, 200-Tage-Linie). Statt einer Gebühr ist die Kursspanne eingerechnet: 0,2 % für USA und Europa, 0,6 % für übrige Börsen, London zusätzlich 0,5 % Stempelsteuer.
+- **💼 Trades:** eine Rangliste mit dreizehn Spieldepots, sortiert nach dem Abstand zum MSCI-World-ETF seit dem eigenen Start. Ein Klick öffnet Bestand, Regel und alle Käufe und Verkäufe mit Begründung. Eines kauft den ETF und hält ihn, das ist der Maßstab. Acht kaufen Aktien (Stop-Loss, Kaufpause unter der 200-Tage-Linie, Score-Ausstieg, monatlich neu, drei Depots mit Puffer: Verkauf erst außerhalb der besten 50). Vier handeln nur den ETF (Absturzbremse, Gewinnmitnahme, 10-Monats-Linie, 200-Tage-Linie). Statt einer Gebühr ist die Kursspanne eingerechnet: 0,2 % für USA und Europa, 0,6 % für übrige Börsen, London zusätzlich 0,5 % Stempelsteuer.
 - **❓ Hilfe:** Berechnung der Scores im Detail.
 - **🔬 Forschung:** Historische Rebalancing-Simulation, Score-Range-Backtest, ML-Gewichtungstraining und Datenpflege.
 - **Hilfe & Methodik:** Dokumentation der 10 Signalkomponenten, Schwellwerte und Handlungslogik.

@@ -275,8 +275,13 @@ def _sell(pf: dict, position: dict, day: date, price: float, reason: str, fx: di
     proceeds = position["shares"] * price_eur * (1 - half_spread(position["symbol"], cfg)) - cfg["fee"]
     pf["cash"] += proceeds
     cost = position["cost_eur"]
+    details = {}  # why it was sold, for the Trades page only
+    if reason.startswith("Stop-Loss"):
+        details = {"stop": round(position["stop"], 4), "high": round(position["high_close"], 4)}
+    elif position.get("exit_place"):
+        details = {"place": position["exit_place"]}
     pf["trades"].append({
-        "symbol": position["symbol"], "name": position.get("name", ""), "side": "Verkauf", "reason": reason,
+        "symbol": position["symbol"], "name": position.get("name", ""), "side": "Verkauf", "reason": reason, **details,
         "day": day.isoformat(), "price": round(price, 4), "shares": position["shares"],
         "value_eur": round(proceeds, 2), "pnl_eur": round(proceeds - cost, 2),
         "pnl_pct": round((proceeds / cost - 1) * 100, 2) if cost else None,
@@ -440,7 +445,7 @@ def fill_pending(pf: dict, order: dict, bars: list[tuple[date, pd.Series]], fx: 
         "last_price": open_price, "last_day": day.isoformat(), "currency": currency_of(order["symbol"])[0],
     }
     pf["trades"].append({"symbol": order["symbol"], "name": order.get("name", ""), "side": "Kauf",
-                         "reason": f"Score {order['score']}", "day": day.isoformat(),
+                         "reason": f"Score {order['score']}", **({"place": order["place"]} if order.get("place") else {}), "day": day.isoformat(),
                          "price": round(open_price, 4), "shares": shares, "value_eur": round(cost, 2)})
     return position
 
@@ -452,7 +457,7 @@ def buy_candidates(snapshot: dict | None, threshold: float) -> list[dict]:
     chosen = [(score, item) for score, item in scored if score >= threshold]
     chosen.sort(key=lambda pair: (-pair[0], str(pair[1]["symbol"])))
     pinned = pinned_symbols(snapshot)
-    return [_candidate(item, score) for score, item in chosen if item["symbol"] not in pinned]
+    return [_candidate(item, score, place) for place, (score, item) in enumerate(chosen, 1) if item["symbol"] not in pinned]
 
 
 _PRICE_IN_SUMMARY = re.compile(r"^Kurs (\d+(?:\.\d+)?),")
@@ -468,8 +473,9 @@ def item_price(item: dict) -> float | None:
     return float(match.group(1)) if match else None
 
 
-def _candidate(item: dict, score: float) -> dict:
-    return {"symbol": item["symbol"], "name": item.get("name", ""), "score": score,
+def _candidate(item: dict, score: float, place: int | None = None) -> dict:
+    """``place``: position in the ranking of the day, stored with the purchase as an explanation only."""
+    return {"symbol": item["symbol"], "name": item.get("name", ""), "score": score, "place": place,
             "sector": str(item.get("sector") or "Unbekannt"), "price": item_price(item)}
 
 
@@ -499,7 +505,7 @@ def rank_candidates(snapshot: dict | None, cfg: dict, decision_day: date) -> lis
     scored = [item for item in items if item.get("symbol") and item.get("brodel_score_v3") is not None]
     scored.sort(key=lambda item: (-item["brodel_score_v3"], str(item["symbol"])))
     top = scored[: math.ceil(len(scored) * cfg["top_share"])]
-    return [_candidate(item, item["brodel_score_v3"]) for item in top
+    return [_candidate(item, item["brodel_score_v3"], place) for place, item in enumerate(top, 1)
             if not _results_soon(item, decision_day, cfg["earnings_block_days"]) and not item.get("price_pinned")]
 
 
@@ -512,7 +518,7 @@ def monthly_targets(snapshot: dict | None, cfg: dict) -> list[dict]:
     scored = [(primary_score(ensure_brodel_v2(dict(item))), item) for item in items
               if item.get("symbol") and not str(item["symbol"]).startswith("^") and not item.get("price_pinned")]
     scored.sort(key=lambda pair: (-pair[0], str(pair[1]["symbol"])))
-    return [_candidate(item, score) for score, item in scored[: 2 * cfg["max_positions"]]]
+    return [_candidate(item, score, place) for place, (score, item) in enumerate(scored[: 2 * cfg["max_positions"]], 1)]
 
 
 def rebalance_monthly(pf: dict, snapshot: dict | None, cfg: dict, decision_day: date, fx: dict, skipped: list) -> tuple[list[dict], list[str]]:
@@ -526,10 +532,12 @@ def rebalance_monthly(pf: dict, snapshot: dict | None, cfg: dict, decision_day: 
         pf["targets"] = targets
         pf["rebalance_month"] = month
         wanted = {cand["symbol"] for cand in targets[: cfg["max_positions"]]}
+        places = {cand["symbol"]: cand["place"] for cand in targets}
         for position in pf["positions"]:
             if position["symbol"] not in wanted and not position.get("exit_day"):
                 position["exit_day"] = decision_day.isoformat()
                 position["exit_reason"] = "Nicht mehr unter den 20 besten im Punkte-Score (Verkauf zur Eröffnung)"
+                position["exit_place"] = places.get(position["symbol"])  # None: further down than the list goes
                 sells.append(position["symbol"])
         pf["pending"], dropped = ([o for o in pf["pending"] if o["symbol"] in wanted],
                                   [o for o in pf["pending"] if o["symbol"] not in wanted])
@@ -581,6 +589,8 @@ def buffer_ranking(snapshot: dict | None, kind: str, held: set[str]) -> list[dic
             result = [cand for cand in result if cand["symbol"] != other]
         seen.add(symbol)
         result.append(_candidate(item, round(value, 1)))
+    for place, cand in enumerate(result, 1):
+        cand["place"] = place
     return result
 
 
@@ -589,13 +599,14 @@ def rebalance_buffer(pf: dict, snapshot: dict | None, cfg: dict, decision_day: d
     held = {p["symbol"] for p in pf["positions"]} | {o["symbol"] for o in pf["pending"]}
     ranking = buffer_ranking(snapshot, pf["ranking"], held)
     best = ranking[: cfg["hold_rank"]]
-    ranked, keep = {cand["symbol"] for cand in ranking}, {cand["symbol"] for cand in best}
+    ranked, keep = {cand["symbol"]: cand["place"] for cand in ranking}, {cand["symbol"] for cand in best}
     sells = []
     for position in pf["positions"]:
         symbol = position["symbol"]
         if symbol in ranked and symbol not in keep and not position.get("exit_day"):
             position["exit_day"] = decision_day.isoformat()
             position["exit_reason"] = f"Nicht mehr unter den {cfg['hold_rank']} besten (Verkauf zur Eröffnung)"
+            position["exit_place"] = ranked[symbol]
             sells.append(symbol)
     free = cfg["max_positions"] - len(pf["positions"]) - len(pf["pending"])
     if free <= 0 or pf["cash"] < MIN_ORDER_CASH:
