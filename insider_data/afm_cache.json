@@ -1,322 +1,4 @@
 {
- "202608272A90FB3E-185D-4D19-BDC8-0C6B331377CC": {
-  "date": "2026-08-27",
-  "issuer": "Euronext N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 162.5,
-    "unit": "EUR",
-    "volume": 1500.0
-   },
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 162.6,
-    "unit": "EUR",
-    "volume": 500.0
-   },
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 163.0,
-    "unit": "EUR",
-    "volume": 500.0
-   }
-  ]
- },
- "202608286487A623-347B-47B6-B76B-2143653DC797": {
-  "date": "2026-08-28",
-  "issuer": "Euronext N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 165.11,
-    "unit": "EUR",
-    "volume": 3174.0
-   }
-  ]
- },
- "20260828FB987D6A-13BA-4759-8472-0E578CCAAF0A": {
-  "date": "2026-08-28",
-  "issuer": "argenx SE",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 900.78,
-    "unit": "EUR",
-    "volume": 1764.0
-   }
-  ]
- },
- "20260831D3C72C45-2B4F-45C7-A494-1C5B750E6162": {
-  "date": "2026-08-31",
-  "issuer": "Ferrari N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verkoop",
-    "nature": "vervreemding",
-    "options": false,
-    "price": 363.06,
-    "unit": "EUR",
-    "volume": 1000.0
-   }
-  ]
- },
- "20260901097A4A7D-4678-4BBE-BC43-829D6D32B357": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 81170.0
-   }
-  ]
- },
- "202609012B9F224E-CE96-4A51-839E-94DAD101C33C": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 25000.0
-   }
-  ]
- },
- "2026090133F68A51-A74B-4818-B73F-7DA532C4CCFE": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 66500.0
-   }
-  ]
- },
- "202609015CFDEDC7-663E-44A2-B1A3-59220C7697D1": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 23500.0
-   }
-  ]
- },
- "2026090162D09EFE-F33A-412C-B188-AB683F909B82": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 96670.0
-   }
-  ]
- },
- "202609016BDC0641-7CD2-4F56-8921-1C1915CFF08D": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 49000.0
-   }
-  ]
- },
- "202609018AD8D2F3-FCF8-4BFC-B872-F080600D67A2": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 31840.0
-   }
-  ]
- },
- "2026090199B5728F-41EC-4E51-9F9A-3645D3C4D7DF": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 83670.0
-   }
-  ]
- },
- "20260901A3637D81-25DD-4F6E-BC1F-D0574B2F4193": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 44840.0
-   }
-  ]
- },
- "20260901A7FE2C1B-CF43-444B-90C6-DB8534352E88": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 40840.0
-   }
-  ]
- },
- "20260901C26410B0-AEEE-4F37-AC17-C7E8EA7204C4": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 56170.0
-   }
-  ]
- },
- "20260901D4CE9A5C-E6AF-4F4C-809A-ACD856CA63C4": {
-  "date": "2026-09-01",
-  "issuer": "Qiagen N.V.",
-  "transactions": [
-   {
-    "instrument": "performance stock units",
-    "kind": "voorwaardelijke toekenning",
-    "nature": "verwerving",
-    "options": true,
-    "price": 0.0,
-    "unit": "USD",
-    "volume": 172851.0
-   }
-  ]
- },
- "20260901D82FB2AA-069B-4AEB-B90A-B8D0ECC8C97A": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 40340.0
-   }
-  ]
- },
- "20260901E61556EB-BFAF-484A-8E84-BB6FCAD6E331": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 44000.0
-   }
-  ]
- },
- "20260901E63971E8-0CFC-4962-9EE5-704C4369D938": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 44000.0
-   }
-  ]
- },
- "20260901FA660839-0911-4624-9D3C-271EF0063DD5": {
-  "date": "2026-09-01",
-  "issuer": "Stellantis N.V.",
-  "transactions": [
-   {
-    "instrument": "gewoon aandeel",
-    "kind": "verwerving",
-    "nature": "verwerving",
-    "options": false,
-    "price": 0.0,
-    "unit": "EUR",
-    "volume": 5840.0
-   }
-  ]
- },
  "2026090412E7A59C-264B-4199-9B32-281CCC8F4DCC": {
   "date": "2026-09-04",
   "issuer": "Stellantis N.V.",
@@ -1955,6 +1637,30 @@
     "price": 180.3,
     "unit": "EUR",
     "volume": 228.0
+   }
+  ]
+ },
+ "20261231EB251A83-CF35-4F7D-8BF0-D2C4463211BE": {
+  "date": "2026-12-31",
+  "issuer": "argenx SE",
+  "transactions": [
+   {
+    "instrument": "gewoon aandeel",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "verwerving",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 468.0
+   },
+   {
+    "instrument": "unvested restricted stock units",
+    "kind": "omwisseling i.v.m. uitoefening",
+    "nature": "vervreemding",
+    "options": false,
+    "price": 0.0,
+    "unit": "EUR",
+    "volume": 937.0
    }
   ]
  }
